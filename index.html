@@ -351,7 +351,16 @@
     function startRealtimeSync(){
       if (!FB.enabled) return;
       const offQ = FB.onValue(FB.ref(FB.db,'questions'), (snap)=>{
-        write(LS.QUESTIONS, snap.val()||[]);
+        const fbQuestions = snap.val();
+        if (!fbQuestions || fbQuestions.length === 0) {
+          // Firebase is empty, use local questions or defaults
+          const localQuestions = read(LS.QUESTIONS, DEFAULT_QUESTIONS);
+          write(LS.QUESTIONS, localQuestions);
+          // Push default questions to Firebase
+          FB.set(FB.ref(FB.db,'questions'), localQuestions).catch(()=>{});
+        } else {
+          write(LS.QUESTIONS, fbQuestions);
+        }
         renderQuestions();
       });
       const offP = FB.onValue(FB.ref(FB.db,'players'), (snap)=>{
@@ -864,10 +873,8 @@
 
       const hv=desiredView();
       if (hv==='player-only') showView('player'); else showView(hv);
-      if (!FB.enabled){
-        // เติมข้อมูลเดโม่ครั้งแรก
-        if (!read(LS.QUESTIONS)) write(LS.QUESTIONS, DEFAULT_QUESTIONS);
-      }
+      // Always ensure default questions are available locally
+      if (!read(LS.QUESTIONS)) write(LS.QUESTIONS, DEFAULT_QUESTIONS);
       renderQuestions(); updateAdminCounts(); updateGameStatusUI(); renderScoreboard(); updatePlayerHeader();
       if (hv==='admin') renderQR();
       onlyPlayerModeIfHash();
