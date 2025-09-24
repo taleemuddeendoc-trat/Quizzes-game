@@ -2,65 +2,67 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <title>การแข่งขันตอบคำถาม — เดโม</title>
+  <title>เกมตอบคำถาม — เริ่มพร้อมกันเมื่อผู้ดูแลกดเริ่ม + ซิงก์ชื่อผู้เล่น + สุ่มคำถาม</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     .fade-enter { opacity: 0; transform: translateY(8px); }
     .fade-enter-active { opacity: 1; transform: translateY(0); transition: all .25s ease; }
-    .shine { position: relative; overflow: hidden; }
-    .shine:after { content: ""; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; transform: rotate(25deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.2), transparent); animation: shine 3s linear infinite; }
-    @keyframes shine { 0% { transform: translateX(-60%) rotate(25deg); } 100% { transform: translateX(60%) rotate(25deg); } }
-    .no-select { user-select: none; }
+    .tap-friendly { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; }
+    body { overscroll-behavior: contain; }
   </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-fuchsia-800 text-white">
-  <header class="w-full border-b border-white/10 backdrop-blur sticky top-0 z-30">
+<body class="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-fuchsia-800 text-white tap-friendly">
+  <!-- Header -->
+  <header id="siteHeader" class="w-full border-b border-white/10 sticky top-0 z-30 backdrop-blur">
     <div class="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between">
       <div class="flex items-center gap-3">
         <div class="h-9 w-9 rounded-lg bg-white/10 grid place-items-center">
-          <svg width="20" height="20" viewBox="0 0 24 24" class="text-fuchsia-300"><path fill="currentColor" d="M12 2L2 7l10 5l10-5zm0 9L2 7v10l10 5l10-5V7z"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" class="text-fuchsia-300"><path fill="currentColor" d="M12 2 2 7l10 5 10-5-10-5Zm0 9L2 7v10l10 5 10-5V7Z"/></svg>
         </div>
         <div>
-          <h1 class="text-lg font-semibold tracking-wide">การแข่งขันตอบคำถาม — เดโม</h1>
-          <p class="text-xs text-white/70">ผู้ดูแล • ผู้เล่น • กระดานคะแนน</p>
+          <h1 class="text-lg font-semibold tracking-wide">เกมตอบคำถาม (ซิงก์สด • เริ่มพร้อมกัน)</h1>
+          <p class="text-xs text-white/70">QR ผู้เล่นเท่านั้น • Firebase สด • รองรับทุกอุปกรณ์</p>
         </div>
       </div>
-      <nav class="flex items-center gap-2">
-        <button data-nav="player" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition">ผู้เล่น</button>
-        <button data-nav="admin" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition">ผู้ดูแล</button>
-        <button data-nav="scoreboard" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition">กระดานคะแนน</button>
-        <span class="text-[10px] ml-3 px-2 py-1 rounded bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">เดโม + พร้อมใช้ Firebase</span>
+      <nav id="topNav" class="flex items-center gap-2">
+        <button type="button" data-nav="player" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition">ผู้เล่น</button>
+        <button type="button" data-nav="admin" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition">ผู้ดูแล</button>
+        <button type="button" data-nav="scoreboard" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition">กระดานคะแนน</button>
+        <span class="hidden md:inline text-[10px] ml-3 px-2 py-1 rounded bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">Web • Mobile • Desktop</span>
       </nav>
     </div>
   </header>
 
   <main class="max-w-6xl mx-auto px-5 py-8 space-y-8">
-    <section class="rounded-2xl bg-white/5 border border-white/10 p-5">
+    <!-- Intro -->
+    <section id="intro" class="rounded-2xl bg-white/5 border border-white/10 p-5">
       <p class="text-sm text-white/90">
-        เดโมนี้ทำงานได้ครบถ้วนภายในเบราว์เซอร์โดยซิงก์ภายในเครื่อง แสดงลำดับการเล่นจริงและอัปเดตข้ามแท็บแบบเรียลไทม์
-        หากต้องการใช้งานจริงกับ Firebase Realtime Database ให้ไปที่ ผู้ดูแล → สถานะ Firebase วางค่า config แล้วกด เชื่อมต่อ จากนั้นใช้งานได้ทันที
+        ผู้ดูแลกด “เริ่มเกม” แล้วผู้เล่นทุกคนจะเริ่มพร้อมกันทันที ระบบจะ “สุ่มลำดับคำถามให้แต่ละคน” โดยจำและซิงก์ชื่อผู้เล่นแบบเรียลไทม์ผ่าน Firebase รองรับทุกแพลตฟอร์ม เล่นลื่นไหลไม่สะดุด
       </p>
     </section>
 
+    <!-- PLAYER -->
     <section id="view-player" class="view hidden fade-enter">
       <div class="grid lg:grid-cols-3 gap-6">
+        <!-- Join -->
         <div class="lg:col-span-1 rounded-2xl bg-white/5 border border-white/10 p-6 space-y-5">
           <h2 class="text-xl font-semibold">เข้าร่วมเกม</h2>
           <form id="joinForm" class="space-y-4">
             <div>
               <label class="block text-sm mb-1">ชื่อของคุณ</label>
-              <input id="playerName" required maxlength="24" placeholder="เช่น อเล็กซ์"
-                     class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-fuchsia-400/60" />
+              <input id="playerName" maxlength="24" required placeholder="เช่น อเล็กซ์"
+                     class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-fuchsia-400/60" />
             </div>
-            <button type="submit" class="w-full py-3 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-600 active:bg-fuchsia-700 transition font-semibold shadow-lg shadow-fuchsia-900/30">เข้าร่วม</button>
+            <button type="submit" class="w-full py-3 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-600 active:bg-fuchsia-700 transition font-semibold">บันทึกชื่อ</button>
+            <p class="text-xs text-white/70">บันทึกแล้วชื่อจะขึ้นที่กระดานคะแนนทันที</p>
           </form>
 
           <div id="playerInfo" class="hidden space-y-3">
             <div class="flex items-center gap-3">
               <div class="h-9 w-9 rounded-full bg-emerald-500/20 grid place-items-center text-emerald-300">
-                <svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.17 4.83 12 3.41 13.41 9 19l12-12-1.41-1.41z"/></svg>
               </div>
               <div class="text-sm">
                 <p class="font-medium">เข้าร่วมในชื่อ <span id="displayName" class="text-emerald-300"></span></p>
@@ -68,126 +70,149 @@
               </div>
             </div>
             <div class="flex gap-2">
-              <button id="leaveBtn" class="px-3 py-2 text-sm rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">ออกจากเกม</button>
-              <button id="resetProgressBtn" class="px-3 py-2 text-sm rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">รีเซ็ตความคืบหน้า</button>
+              <button type="button" id="leaveBtn" class="px-3 py-2 text-sm rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">ออกจากเกม</button>
+              <button type="button" id="resetProgressBtn" class="px-3 py-2 text-sm rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">รีเซ็ตความคืบหน้า</button>
             </div>
+          </div>
+
+          <div class="rounded-xl bg-amber-500/10 border border-amber-400/30 p-3 text-amber-200 text-sm">
+            ผู้เล่นจะเริ่มตอบได้เมื่อผู้ดูแลกด “เริ่มเกม” แล้วเท่านั้น
           </div>
         </div>
 
-        <div class="lg:col-span-2 rounded-2xl bg-white/5 border border-white/10 p-6 space-y-4">
+        <!-- Play area -->
+        <div class="lg:col-span-2 rounded-2xl bg-white/5 border border-white/10 p-6 space-y-5">
           <div class="flex items-center justify-between">
             <h2 class="text-xl font-semibold">คำถาม</h2>
-            <div class="text-sm text-white/70">สถานะเกม: <span id="playerGameStatus" class="font-medium text-fuchsia-200">กำลังรอ</span></div>
+            <div class="text-sm text-white/70">สถานะเกม: <span id="playerGameStatus" class="font-medium text-fuchsia-200">ว่าง</span></div>
+          </div>
+
+          <!-- Round timer -->
+          <div class="rounded-xl bg-white/10 border border-white/10 p-4">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-white/80">เวลารวมของรอบ</p>
+              <div class="text-sm"><span id="roundTimeText">00:00</span></div>
+            </div>
+            <div class="h-2 w-full rounded-full bg-white/10 overflow-hidden mt-3">
+              <div id="roundTimeBar" class="h-full bg-gradient-to-r from-emerald-400 to-fuchsia-400" style="width: 0%"></div>
+            </div>
           </div>
 
           <div id="waitingForStart" class="rounded-xl border border-white/10 p-6 bg-white/5">
-            <p class="text-white/80">กำลังรอผู้ดูแลเริ่มเกม...</p>
-            <p class="text-sm text-white/60 mt-1">เปิดหน้านี้ค้างไว้ แล้วคำถามจะเริ่มแสดงเมื่อเกมเริ่ม</p>
+            <p class="text-white/80">กำลังรอผู้ดูแลเริ่มเกม…</p>
+            <p class="text-sm text-white/60 mt-1">คงหน้านี้ไว้ เมื่อเริ่มแล้วระบบจะสุ่มลำดับคำถามให้คุณอัตโนมัติ</p>
           </div>
 
-          <div id="questionCard" class="hidden space-y-4">
+          <div id="questionCard" class="hidden space-y-5">
             <div class="flex items-center justify-between">
-              <div class="text-sm text-white/70">คำถามที่ <span id="qIndex">1</span> จาก <span id="qTotal">1</span></div>
-              <div class="flex items-center gap-3">
-                <span class="text-sm">เวลาที่เหลือ:</span>
-                <div class="flex items-center gap-2">
-                  <div class="h-2 w-40 rounded-full bg-white/10 overflow-hidden">
-                    <div id="timeBar" class="h-full bg-gradient-to-r from-emerald-400 to-fuchsia-400" style="width: 100%"></div>
-                  </div>
-                  <span id="timeLeft" class="text-sm w-10 text-right">10ว</span>
-                </div>
-              </div>
+              <div class="text-sm text-white/70">ข้อที่ <span id="qIndex">1</span> จาก <span id="qTotal">1</span></div>
+              <div class="text-sm text-white/70">แตะเพื่อเลือกคำตอบ</div>
             </div>
-
             <div class="rounded-xl bg-white/10 border border-white/10 p-5">
               <p id="qText" class="text-lg leading-relaxed"></p>
             </div>
-
-            <div id="optionsWrap" class="grid sm:grid-cols-2 gap-3"></div>
-
+            <div id="optionsWrap" class="grid sm:grid-cols-2 gap-4"></div>
             <div id="answerFeedback" class="hidden rounded-xl border border-white/10 p-4"></div>
-
             <div class="flex items-center justify-between pt-2">
               <div class="text-sm text-white/70">คะแนนสูงสุดต่อข้อ: 1000</div>
-              <button id="nextQuestionBtn" class="hidden px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 font-semibold">ข้อต่อไป</button>
+              <button type="button" id="nextQuestionBtn" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 font-semibold">ข้อต่อไป</button>
             </div>
           </div>
 
-          <div id="playerDone" class="hidden rounded-xl border border-white/10 p-6 bg-white/5 space-y-2">
-            <h3 class="text-lg font-semibold">ตอบครบทุกข้อแล้ว!</h3>
-            <p class="text-white/80">ยอดเยี่ยม คะแนนของคุณจะแสดงบนกระดานคะแนน</p>
+          <div id="playerDone" class="hidden rounded-2xl border border-white/10 p-6 bg-white/5 space-y-2">
+            <h3 class="text-lg font-semibold">จบรอบแล้ว!</h3>
+            <p class="text-white/80">ยอดเยี่ยม คะแนนของคุณถูกบันทึกบนกระดานคะแนน</p>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- ADMIN -->
     <section id="view-admin" class="view hidden fade-enter">
       <div class="grid lg:grid-cols-3 gap-6">
         <div class="lg:col-span-1 rounded-2xl bg-white/5 border border-white/10 p-6 space-y-5">
-          <h2 class="text-xl font-semibold">แผงควบคุมเกม</h2>
+          <h2 class="text-xl font-semibold">แผงผู้ดูแล</h2>
 
           <div class="rounded-xl bg-white/10 border border-white/10 p-4 space-y-3">
-            <div class="text-sm">สถานะ: <span id="adminGameStatus" class="font-medium text-fuchsia-200">ว่าง</span></div>
-            <div class="flex gap-2">
-              <button id="startGameBtn" class="flex-1 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 font-semibold">เริ่มเกม</button>
-              <button id="endGameBtn" class="px-3 py-2 rounded-lg bg-rose-500/80 hover:bg-rose-600 font-semibold">จบเกม</button>
+            <div class="text-sm">สถานะเกม: <span id="adminGameStatus" class="font-medium text-fuchsia-200">ว่าง</span></div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-sm mb-1">เวลารวมต่อรอบ (วินาที)</label>
+                <input id="roundDurationInput" type="number" min="10" max="3600" value="120"
+                       class="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/10" />
+              </div>
+              <div>
+                <label class="block text-sm mb-1">จำนวนคำถาม</label>
+                <input id="questionCountInfo" disabled value="0"
+                       class="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white/60" />
+              </div>
             </div>
-            <button id="resetAllBtn" class="w-full py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">รีเซ็ตทั้งหมด (เดโม)</button>
+            <div class="flex gap-2">
+              <button type="button" id="startGameBtn" class="flex-1 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 font-semibold">เริ่มเกม</button>
+              <button type="button" id="endGameBtn" class="px-3 py-2 rounded-lg bg-rose-500/80 hover:bg-rose-600 font-semibold">จบเกม</button>
+            </div>
+            <div class="rounded-xl bg-indigo-500/10 border border-indigo-400/30 p-3 text-xs text-white/80">
+              ขณะสถานะ “ว่าง” สามารถเพิ่ม/แก้ไขคำถามได้ เมื่อกด “เริ่มเกม” ผู้เล่นทุกคนจะเริ่มพร้อมกัน
+            </div>
           </div>
 
+          <!-- Firebase panel -->
+          <div class="rounded-2xl bg-white/10 border border-white/10 p-4 space-y-3">
+            <h3 class="font-medium">การเชื่อมต่อ Firebase</h3>
+            <p class="text-xs text-white/70">ฝังค่าเริ่มต้นไว้แล้ว สามารถวาง JSON เพื่อแทนที่ได้</p>
+            <textarea id="fbConfigInput" rows="6" class="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/10 text-xs" placeholder='วาง JSON Firebase config ที่นี่ (ถ้าต้องการแทนที่)'></textarea>
+            <label class="flex items-center gap-2 text-xs text-white/70">
+              <input id="rememberCfg" type="checkbox" class="accent-emerald-500" checked />
+              จดจำ config นี้ไว้ในเครื่องผู้ดูแล
+            </label>
+            <div class="flex gap-2">
+              <button type="button" id="connectFirebaseBtn" class="flex-1 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 font-semibold">เชื่อมต่อ</button>
+              <button type="button" id="disconnectFirebaseBtn" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">ตัดการเชื่อมต่อ</button>
+            </div>
+            <div id="fbError" class="hidden mt-1 text-xs text-rose-200 bg-rose-500/10 border border-rose-400/30 rounded p-2"></div>
+            <div id="fbWarn" class="hidden mt-1 text-xs text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded p-2"></div>
+            <div class="text-sm">สถานะการเชื่อมต่อ: <span id="fbStateLabel" class="text-white/70">กำลังเชื่อมต่อค่าเริ่มต้น…</span></div>
+          </div>
+
+          <!-- Player QR -->
           <div class="rounded-xl bg-white/10 border border-white/10 p-4 space-y-3">
-            <h3 class="font-medium">ลิงก์สำหรับผู้เล่น</h3>
-            <div class="text-xs text-white/70">ให้ผู้เล่นเปิดบนมือถือเพื่อเข้าร่วม</div>
-            <div id="qr" class="mt-3 grid place-items-center rounded-xl bg-white p-3"></div>
+            <h3 class="font-medium">QR สำหรับผู้เล่น</h3>
+            <p class="text-xs text-white/70">สแกนเพื่อเข้าโหมดผู้เล่นเท่านั้น (ฝัง config)</p>
+            <div id="qr" class="mt-3 grid place-items-center rounded-xl bg-white p-3 relative">
+              <button type="button" id="qrFullscreenBtn" class="absolute top-2 right-2 px-2 py-1 text-[10px] rounded bg-black/70 text-white hover:bg-black/80">ขยายเต็มจอ</button>
+            </div>
             <div class="flex gap-2 mt-3">
-              <button id="copyJoinBtn" class="flex-1 py-2 rounded-lg bg-fuchsia-500 hover:bg-fuchsia-600 font-semibold">คัดลอกลิงก์</button>
-              <button id="openJoinBtn" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">เปิด</button>
+              <button type="button" id="copyJoinBtn" class="flex-1 py-2 rounded-lg bg-fuchsia-500 hover:bg-fuchsia-600 font-semibold">คัดลอกลิงก์</button>
+              <button type="button" id="qrShowBigBtn" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">ขยาย QR</button>
             </div>
             <div class="text-[10px] text-white/60 mt-2 break-all" id="joinUrlText"></div>
           </div>
-
-          <div class="rounded-2xl bg-white/10 border border-white/10 p-4 space-y-3">
-            <h3 class="font-medium">สถานะ Firebase</h3>
-            <p class="text-xs text-white/70">วางค่า config ของ Firebase ด้านล่าง แล้วกด เชื่อมต่อ เดโมนี้ทำงานภายในหน้านี้และไม่เปิดเผยข้อมูลลับนอกเบราว์เซอร์ของคุณ</p>
-            <textarea id="fbConfigInput" rows="6" class="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/10 text-xs" placeholder='{
-  "apiKey": "...",
-  "authDomain": "...",
-  "databaseURL": "...",
-  "projectId": "...",
-  "storageBucket": "...",
-  "messagingSenderId": "...",
-  "appId": "..."
-}'></textarea>
-            <div class="flex gap-2">
-              <button id="connectFirebaseBtn" class="flex-1 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 font-semibold">เชื่อมต่อ</button>
-              <button id="disconnectFirebaseBtn" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">ตัดการเชื่อมต่อ</button>
-            </div>
-            <div class="text-sm">สถานะ: <span id="fbStateLabel" class="text-white/70">ยังไม่ได้เชื่อมต่อ</span></div>
-          </div>
         </div>
 
+        <!-- Questions Manager -->
         <div class="lg:col-span-2 rounded-2xl bg-white/5 border border-white/10 p-6 space-y-5">
           <div class="flex items-center justify-between">
             <h2 class="text-xl font-semibold">รายการคำถาม</h2>
-            <button id="addQuestionBtn" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-600 font-semibold">เพิ่มคำถาม</button>
+            <button type="button" id="addQuestionBtn" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-600 font-semibold">เพิ่มคำถาม</button>
           </div>
           <div id="questionList" class="grid gap-4"></div>
         </div>
       </div>
     </section>
 
+    <!-- SCOREBOARD -->
     <section id="view-scoreboard" class="view hidden fade-enter">
       <div class="rounded-2xl bg-black/20 p-6 border border-white/10">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <h2 class="text-2xl font-bold tracking-wide">กระดานคะแนนสด</h2>
-            <p class="text-white/70 text-sm">อัปเดตอัตโนมัติและเรียงตามคะแนนสูงสุด</p>
+            <p class="text-white/70 text-sm">อัปเดตอัตโนมัติจากทุกเครื่องผ่าน Firebase</p>
           </div>
           <div class="flex items-center gap-3">
             <span class="text-sm text-white/70">เกม:</span>
             <span id="scoreboardStatus" class="px-3 py-1 rounded-full text-sm bg-white/10 border border-white/10">ว่าง</span>
-            <button id="refreshBoardBtn" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">รีเฟรช</button>
-            <button id="clearBoardBtn" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">ลบผู้เล่นเดโม</button>
+            <button type="button" id="refreshBoardBtn" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">รีเฟรช</button>
+            <button type="button" id="clearBoardBtn" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">ลบผู้เล่นเดโม</button>
           </div>
         </div>
 
@@ -196,9 +221,8 @@
         <div class="mt-6 rounded-2xl overflow-hidden border border-white/10">
           <div class="grid grid-cols-12 bg-white/5 text-xs uppercase tracking-wider text-white/70">
             <div class="col-span-1 py-3 pl-4">#</div>
-            <div class="col-span-5 py-3">ผู้เล่น</div>
-            <div class="col-span-3 py-3">ตอบแล้ว</div>
-            <div class="col-span-3 py-3 pr-4 text-right">คะแนน</div>
+            <div class="col-span-7 py-3">ผู้เล่น</div>
+            <div class="col-span-4 py-3 pr-4 text-right">คะแนน</div>
           </div>
           <div id="scoreRows" class="divide-y divide-white/10"></div>
         </div>
@@ -206,12 +230,13 @@
     </section>
   </main>
 
+  <!-- Modal: เพิ่ม/แก้คำถาม -->
   <div id="modalOverlay" class="fixed inset-0 bg-black/60 backdrop-blur hidden items-center justify-center z-50">
     <div class="w-[95%] max-w-2xl rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 border border-white/10 p-6 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 id="modalTitle" class="text-xl font-semibold">เพิ่มคำถาม</h3>
-        <button id="closeModalBtn" class="p-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">
-          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M18.3 5.71L12 12.01l-6.3-6.3L4.29 7.11L10.59 13.4l-6.3 6.3l1.41 1.41l6.3-6.3l6.29 6.3l1.42-1.41l-6.3-6.3l6.3-6.29z"/></svg>
+        <button type="button" id="closeModalBtn" class="p-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M18.3 5.71 12 12.01l-6.3-6.3L4.29 7.11 10.59 13.4l-6.3 6.3 1.41 1.41 6.3-6.3 6.29 6.3 1.42-1.41-6.3-6.3 6.3-6.29z"/></svg>
         </button>
       </div>
 
@@ -219,7 +244,7 @@
         <input type="hidden" id="questionId" />
         <div>
           <label class="block text-sm mb-1">ข้อความคำถาม</label>
-          <textarea id="qInput" required rows="3" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-fuchsia-400/60" placeholder="พิมพ์คำถามที่นี่"></textarea>
+          <textarea id="qInput" required rows="3" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-fuchsia-400/60" placeholder="พิมพ์คำถาม..."></textarea>
         </div>
         <div class="grid sm:grid-cols-2 gap-3">
           <div><label class="block text-sm mb-1">ตัวเลือก A</label><input id="o1" required class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10" /></div>
@@ -244,566 +269,612 @@
     </div>
   </div>
 
+  <!-- Toast -->
   <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg bg-white/10 border border-white/10 hidden">
     <span id="toastText" class="text-sm"></span>
   </div>
 
   <script>
-    let FB = { app: null, db: null, enabled: false };
-    async function connectFirebaseFromInput() {
+    // ================================
+    // Firebase (ฝังค่าเริ่มต้น)
+    // ================================
+    const EMBEDDED_FB_CONFIG = {
+      apiKey: "AIzaSyD4fNh7Uh8Jafn_dbV5wDnR78oTvclWe5E",
+      authDomain: "quizzes-game-83181.firebaseapp.com",
+      databaseURL: "https://quizzes-game-83181-default-rtdb.firebaseio.com",
+      projectId: "quizzes-game-83181",
+      storageBucket: "quizzes-game-83181.firebasestorage.app",
+      messagingSenderId: "1084235978199",
+      appId: "1:1084235978199:web:d163528a7f85350028e792",
+      measurementId: "G-E0XH1EDCYT"
+    };
+
+    // ================================
+    // Utilities
+    // ================================
+    const LS = { QUESTIONS:'quiz_questions', GAME:'quiz_game', PLAYERS:'quiz_players' };
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => (s??'').toString().replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+    const read = (k, f) => { try { const r=localStorage.getItem(k); return r?JSON.parse(r):f; } catch { return f; } };
+    const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const broadcast = (k) => localStorage.setItem(k+'_ping', Date.now().toString());
+    const gid = () => Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+    function toast(msg,ms=1600){ const t=$('toast'), tt=$('toastText'); tt.textContent=msg; t.classList.remove('hidden'); setTimeout(()=>t.classList.add('hidden'),ms); }
+
+    // Strong mobile-friendly tap
+    function addTap(el, handler){
+      let locked=false;
+      const fire=(e)=>{ if(locked) return; locked=true; try{e.preventDefault();}catch{} handler(e); setTimeout(()=>locked=false,200); };
+      if ('onpointerup' in window) el.addEventListener('pointerup', fire, {passive:false});
+      el.addEventListener('click', fire);
+      el.addEventListener('touchend', fire, {passive:false});
+      el.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' ') fire(e); });
+    }
+
+    // ================================
+    // Firebase connect
+    // ================================
+    let FB = { app:null, db:null, enabled:false, ref:null, onValue:null, set:null };
+    const CFG_KEY='quiz_fb_cfg';
+    const saveCfg = (cfg) => localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    const loadCfg = () => { try { return JSON.parse(localStorage.getItem(CFG_KEY)||'null'); } catch { return null; } };
+
+    function getFbFromUrl(){
       try {
-        const raw = document.getElementById('fbConfigInput').value.trim();
-        if (!raw) { toast('โปรดวางค่า Firebase config ของคุณ'); return; }
-        const cfg = JSON.parse(raw);
+        const p=new URLSearchParams(location.search);
+        const fb=p.get('fb'); if (!fb) return null;
+        try { return JSON.parse(atob(decodeURIComponent(fb))); }
+        catch { try { return JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(fb))))); } catch { return null; } }
+      } catch { return null; }
+    }
+
+    async function connectWithConfig(cfg){
+      try{
         const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js');
-        const { getDatabase, ref, onValue, set, update, remove } = await import('https://www.gstatic.com/firebasejs/10.12.4/firebase-database.js');
-        const app = initializeApp(cfg);
-        const db = getDatabase(app);
-        FB = { app, db, enabled: true, ref, onValue, set, update, remove };
-        document.getElementById('fbStateLabel').textContent = 'เชื่อมต่อแล้ว';
-        toast('เชื่อมต่อ Firebase แล้ว');
+        const { getDatabase, ref, onValue, set } = await import('https://www.gstatic.com/firebasejs/10.12.4/firebase-database.js');
+        const app = initializeApp(cfg); const db=getDatabase(app);
+        FB = { app, db, enabled:true, ref, onValue, set };
+        $('fbStateLabel') && ($('fbStateLabel').textContent='เชื่อมต่อแล้ว');
         startRealtimeSync();
-      } catch (err) {
-        console.error(err);
-        document.getElementById('fbStateLabel').textContent = 'เกิดข้อผิดพลาด';
-        toast('เชื่อมต่อไม่สำเร็จ');
+        if (desiredView()==='admin') renderQR();
+      } catch(e){
+        console.error(e);
+        $('fbStateLabel') && ($('fbStateLabel').textContent='เชื่อมต่อไม่สำเร็จ');
+        toast('เชื่อมต่อ Firebase ไม่สำเร็จ');
       }
     }
-    function disconnectFirebase() {
-      FB = { app: null, db: null, enabled: false };
-      document.getElementById('fbStateLabel').textContent = 'ยังไม่ได้เชื่อมต่อ';
-      stopRealtimeSync();
-      toast('ตัดการเชื่อมต่อแล้ว');
-    }
-    let unsubscribers = [];
-    function startRealtimeSync() {
+
+    // ================================
+    // Realtime sync (questions + players + game)
+    // ================================
+    let unsubscribers=[];
+    function startRealtimeSync(){
       if (!FB.enabled) return;
-      const nodes = ['questions','game','players'];
-      nodes.forEach(n => {
-        const off = FB.onValue(FB.ref(FB.db, n), (snap) => {
-          const val = snap.val();
-          if (val !== null) {
-            if (n === 'questions') write(LS_KEYS.QUESTIONS, val);
-            if (n === 'game') write(LS_KEYS.GAME, val);
-            if (n === 'players') write(LS_KEYS.PLAYERS, val);
-            broadcast('quiz_demo_' + n.toUpperCase());
-            if (n === 'questions') renderQuestions();
-            if (n === 'game') { updateGameStatusUI(); updatePlayerViewByStatus(); renderScoreboard(); }
-            if (n === 'players') renderScoreboard();
-          }
-        });
-        unsubscribers.push(off);
+      const offQ = FB.onValue(FB.ref(FB.db,'questions'), (snap)=>{
+        write(LS.QUESTIONS, snap.val()||[]);
+        renderQuestions();
       });
+      const offP = FB.onValue(FB.ref(FB.db,'players'), (snap)=>{
+        write(LS.PLAYERS, snap.val()||{});
+        renderScoreboard(); updatePlayerHeader(); if (desiredView()==='player') updatePlayerViewByStatus();
+      });
+      const offG = FB.onValue(FB.ref(FB.db,'game'), (snap)=>{
+        write(LS.GAME, snap.val()||{status:'idle', startedAt:0, round:0, roundDuration:120});
+        updateGameStatusUI(); if (desiredView()==='player') updatePlayerViewByStatus();
+      });
+      unsubscribers.push(offQ, offP, offG);
       window.addEventListener('storage', pushLocalToRemote);
     }
-    function stopRealtimeSync() {
-      window.removeEventListener('storage', pushLocalToRemote);
-      unsubscribers.forEach(u => { try { u(); } catch {} });
-      unsubscribers = [];
-    }
-    function pushLocalToRemote(e) {
+    function pushLocalToRemote(e){
       if (!FB.enabled || !e) return;
-      try {
-        if (e.key && e.key.startsWith(LS_KEYS.QUESTIONS)) {
-          FB.set(FB.ref(FB.db, 'questions'), read(LS_KEYS.QUESTIONS, []));
-        }
-        if (e.key && e.key.startsWith(LS_KEYS.GAME)) {
-          FB.set(FB.ref(FB.db, 'game'), read(LS_KEYS.GAME, {}));
-        }
-        if (e.key && e.key.startsWith(LS_KEYS.PLAYERS)) {
-          FB.set(FB.ref(FB.db, 'players'), read(LS_KEYS.PLAYERS, {}));
-        }
-      } catch (err) { console.warn('ข้ามการอัปเดต', err); }
+      try{
+        if (e.key && e.key.startsWith(LS.QUESTIONS)) FB.set(FB.ref(FB.db,'questions'), read(LS.QUESTIONS,[]));
+        if (e.key && e.key.startsWith(LS.PLAYERS)) FB.set(FB.ref(FB.db,'players'), read(LS.PLAYERS,{}));
+        if (e.key && e.key.startsWith(LS.GAME)) FB.set(FB.ref(FB.db,'game'), read(LS.GAME,{}));
+      }catch{}
     }
 
-    document.addEventListener('click', (e) => {
-      const id = (e.target && e.target.id) || '';
-      if (id === 'connectFirebaseBtn') connectFirebaseFromInput();
-      if (id === 'disconnectFirebaseBtn') disconnectFirebase();
+    // ================================
+    // Defaults
+    // ================================
+    const DEFAULT_QUESTIONS = [
+      { id: gid(), text:'เมืองหลวงของฝรั่งเศสคือ?', options:['ปารีส','เบอร์ลิน','มาดริด','โรม'], correct:0 },
+      { id: gid(), text:'ดาวเคราะห์สีแดงคือ?', options:['ศุกร์','โลก','อังคาร','พฤหัสบดี'], correct:2 },
+      { id: gid(), text:'12 × 8 เท่ากับเท่าใด?', options:['96','72','108','88'], correct:0 },
+    ];
+    if (!read(LS.QUESTIONS)) write(LS.QUESTIONS, DEFAULT_QUESTIONS);
+    if (!read(LS.GAME)) write(LS.GAME, { status:'idle', startedAt:0, round:0, roundDuration:120 });
+    if (!read(LS.PLAYERS)) write(LS.PLAYERS, {});
+
+    // ================================
+    // Views / Nav
+    // ================================
+    const views = { player:$('view-player'), admin:$('view-admin'), scoreboard:$('view-scoreboard') };
+    document.querySelectorAll('.nav-btn').forEach(b=>{
+      b.addEventListener('click', ()=>{ if ((location.hash||'').toLowerCase()==='#player-only') return; location.hash=b.dataset.nav; });
+    });
+    function showView(name){
+      Object.values(views).forEach(v=>v.classList.add('hidden'));
+      const v=views[name]||views.player;
+      v.classList.remove('hidden'); v.classList.add('fade-enter'); setTimeout(()=>v.classList.remove('fade-enter'),30);
+      document.querySelectorAll('.nav-btn').forEach(b=>{ if (b.dataset.nav===name) b.classList.add('bg-white/10'); else b.classList.remove('bg-white/10'); });
+      if (name==='admin'){ renderQuestions(); renderQR(); }
+      if (name==='scoreboard'){ renderScoreboard(); }
+    }
+    function desiredView(){ const h=(location.hash||'#player').slice(1).toLowerCase(); return ['player','admin','scoreboard','player-only'].includes(h)?h:'player'; }
+    window.addEventListener('hashchange', ()=>{
+      const hv=desiredView();
+      if (hv==='player-only'){ showView('player'); onlyPlayerModeIfHash(); return; }
+      showView(hv); onlyPlayerModeIfHash();
     });
 
-    const LS_KEYS = {
-      QUESTIONS: 'quiz_demo_questions',
-      GAME: 'quiz_demo_game',
-      PLAYERS: 'quiz_demo_players',
-    };
-    const DEFAULT_QUESTIONS = [
-      { id: genId(), text: 'เมืองหลวงของฝรั่งเศสคือเมืองใด?', options: ['ปารีส','เบอร์ลิน','มาดริด','โรม'], correct: 0 },
-      { id: genId(), text: 'ดาวเคราะห์ดวงใดที่เรียกว่า “ดาวเคราะห์สีแดง”?', options: ['ศุกร์','โลก','อังคาร','พฤหัสบดี'], correct: 2 },
-      { id: genId(), text: '12 × 8 เท่ากับเท่าใด?', options: ['96','72','108','88'], correct: 0 },
-    ];
+    // ================================
+    // Questions Manager (Admin)
+    // ================================
+    const questionListEl=$('questionList');
+    const addQuestionBtn=$('addQuestionBtn');
+    const questionForm=$('questionForm');
+    const modal=$('modalOverlay'); const modalTitle=$('modalTitle');
 
-    function genId() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
-    function read(key, fallback) { try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; } }
-    function write(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
-    function broadcast(key) { localStorage.setItem(key + '_ping', Date.now().toString()); }
-
-    if (!read(LS_KEYS.QUESTIONS)) write(LS_KEYS.QUESTIONS, DEFAULT_QUESTIONS);
-    if (!read(LS_KEYS.GAME)) write(LS_KEYS.GAME, { status: 'idle', startedAt: 0, round: 0, timePerQuestion: 20 });
-    if (!read(LS_KEYS.PLAYERS)) write(LS_KEYS.PLAYERS, {});
-
-    const views = {
-      player: document.getElementById('view-player'),
-      admin: document.getElementById('view-admin'),
-      scoreboard: document.getElementById('view-scoreboard'),
-    };
-    const navBtns = document.querySelectorAll('.nav-btn');
-
-    function showView(name) {
-      Object.values(views).forEach(v => v.classList.add('hidden'));
-      const v = views[name] || views.player;
-      v.classList.remove('hidden');
-      v.classList.add('fade-enter');
-      setTimeout(()=> v.classList.remove('fade-enter'), 30);
-      navBtns.forEach(b => { if (b.dataset.nav === name) b.classList.add('bg-white/10'); else b.classList.remove('bg-white/10'); });
-      if (name === 'admin') renderQR();
-      if (name === 'scoreboard') renderScoreboard();
+    function getQuestions(){ return read(LS.QUESTIONS,[]); }
+    function setQuestions(qs, push=true){
+      write(LS.QUESTIONS,qs); if (push && FB.enabled){ FB.set(FB.ref(FB.db,'questions'), qs).catch(()=>{}); }
+      renderQuestions(); updateAdminCounts();
     }
-    function desiredViewFromHash() {
-      const h = (location.hash || '#player').replace('#', '');
-      return ['player','admin','scoreboard'].includes(h) ? h : 'player';
-    }
-    window.addEventListener('hashchange', () => showView(desiredViewFromHash()));
-    navBtns.forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.nav; }));
-
-    function toast(msg, ms=1600) {
-      const t = document.getElementById('toast');
-      const tt = document.getElementById('toastText');
-      tt.textContent = msg;
-      t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), ms);
-    }
-
-    const questionListEl = document.getElementById('questionList');
-    const addQuestionBtn = document.getElementById('addQuestionBtn');
-    const startGameBtn = document.getElementById('startGameBtn');
-    const endGameBtn = document.getElementById('endGameBtn');
-    const resetAllBtn = document.getElementById('resetAllBtn');
-    const adminGameStatusEl = document.getElementById('adminGameStatus');
-
-    function getQuestions() { return read(LS_KEYS.QUESTIONS, []); }
-    function setQuestions(qs) { write(LS_KEYS.QUESTIONS, qs); broadcast(LS_KEYS.QUESTIONS); renderQuestions(); }
-    function getGame() { return read(LS_KEYS.GAME, { status: 'idle', startedAt: 0, round: 0, timePerQuestion: 20 }); }
-    function setGame(g) { write(LS_KEYS.GAME, g); broadcast(LS_KEYS.GAME); updateGameStatusUI(); }
-
-    function renderQuestions() {
-      const qs = getQuestions();
-      questionListEl.innerHTML = '';
-      if (qs.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'rounded-xl bg-white/5 border border-white/10 p-6';
-        empty.innerHTML = '<p class="text-white/80">ยังไม่มีคำถาม เพิ่มคำถามแรกได้เลย!</p>';
-        questionListEl.appendChild(empty);
-        return;
+    function renderQuestions(){
+      const qs=getQuestions();
+      questionListEl.innerHTML='';
+      if (qs.length===0){
+        const empty=document.createElement('div');
+        empty.className='rounded-xl bg-white/5 border border-white/10 p-6';
+        empty.innerHTML='<p class="text-white/80">ยังไม่มีคำถาม กด “เพิ่มคำถาม” เพื่อสร้าง</p>';
+        questionListEl.appendChild(empty); return;
       }
-      qs.forEach((q, idx) => {
-        const card = document.createElement('div');
-        card.className = 'rounded-xl bg-white/5 border border-white/10 p-5';
-        const letters = ['A','B','C','D'];
-        card.innerHTML = `
+      const letters=['A','B','C','D'];
+      qs.forEach((q,idx)=>{
+        const card=document.createElement('div');
+        card.className='rounded-xl bg-white/5 border border-white/10 p-5';
+        card.innerHTML=`
           <div class="flex items-start justify-between gap-4">
             <div class="space-y-3">
               <div class="text-sm text-white/60">#${idx+1}</div>
-              <p class="text-lg">${escapeHtml(q.text)}</p>
+              <p class="text-lg">${esc(q.text)}</p>
               <div class="grid sm:grid-cols-2 gap-2">
                 ${q.options.map((o,i)=>`
-                  <div class="px-3 py-2 rounded-lg border ${i===q.correct ? 'border-emerald-400/50 bg-emerald-400/10' : 'border-white/10 bg-white/5'}">
-                    <span class="text-xs text-white/60 mr-2">${letters[i]}.</span>${escapeHtml(o)}
+                  <div class="px-3 py-2 rounded-lg border ${i===q.correct?'border-emerald-400/50 bg-emerald-400/10':'border-white/10 bg-white/5'}">
+                    <span class="text-xs text-white/60 mr-2">${letters[i]}.</span>${esc(o)}
                   </div>
                 `).join('')}
               </div>
             </div>
             <div class="flex flex-col gap-2">
-              <button data-edit="${q.id}" class="px-3 py-2 rounded-lg bg-sky-500 hover:bg-sky-600 text-sm font-semibold">แก้ไข</button>
-              <button data-delete="${q.id}" class="px-3 py-2 rounded-lg bg-rose-500/80 hover:bg-rose-600 text-sm font-semibold">ลบ</button>
+              <button type="button" data-edit="${q.id}" class="px-3 py-2 rounded-lg bg-sky-500 hover:bg-sky-600 text-sm font-semibold">แก้ไข</button>
+              <button type="button" data-delete="${q.id}" class="px-3 py-2 rounded-lg bg-rose-500/80 hover:bg-rose-600 text-sm font-semibold">ลบ</button>
             </div>
-          </div>
-        `;
+          </div>`;
         questionListEl.appendChild(card);
       });
-
-      questionListEl.querySelectorAll('[data-edit]').forEach(btn => btn.addEventListener('click', () => openModalFor(btn.dataset.edit)));
-      questionListEl.querySelectorAll('[data-delete]').forEach(btn => btn.addEventListener('click', () => {
-        const id = btn.dataset.delete;
-        const next = getQuestions().filter(q => q.id !== id);
-        setQuestions(next);
-        toast('ลบคำถามแล้ว');
-      }));
     }
-
-    function updateGameStatusUI() {
-      const g = getGame();
-      const label = g.status === 'active' ? 'กำลังเล่น' : 'ว่าง';
-      const color = g.status === 'active' ? 'text-emerald-300' : 'text-white/70';
-      adminGameStatusEl.textContent = label;
-      adminGameStatusEl.className = 'font-medium ' + color;
-      document.getElementById('playerGameStatus').textContent = label;
-      document.getElementById('scoreboardStatus').textContent = label;
-      if (desiredViewFromHash() === 'player') updatePlayerViewByStatus();
-    }
-
-    startGameBtn.addEventListener('click', () => {
-      if (getQuestions().length === 0) { toast('โปรดเพิ่มคำถามอย่างน้อย 1 ข้อ'); return; }
-      const players = read(LS_KEYS.PLAYERS, {});
-      Object.values(players).forEach(p => { p.score = 0; p.answeredCount = 0; p.answers = {}; });
-      write(LS_KEYS.PLAYERS, players); broadcast(LS_KEYS.PLAYERS);
-      const g = getGame();
-      const ng = { ...g, status: 'active', startedAt: Date.now(), round: g.round + 1 };
-      setGame(ng);
-      toast('เริ่มเกมแล้ว!');
+    function updateAdminCounts(){ const qs=getQuestions(); const el=$('questionCountInfo'); if (el) el.value=String(qs.length); }
+    addQuestionBtn.addEventListener('click',()=>openModalFor(null));
+    questionListEl.addEventListener('click',(e)=>{
+      const edit=e.target.closest('[data-edit]'); if (edit) openModalFor(edit.dataset.edit);
+      const del=e.target.closest('[data-delete]'); if (del){
+        const id=del.dataset.delete; const next=getQuestions().filter(x=>x.id!==id); setQuestions(next); toast('ลบคำถามแล้ว');
+      }
     });
 
-    endGameBtn.addEventListener('click', () => {
-      const g = getGame();
-      setGame({ ...g, status: 'idle' });
-      toast('จบเกมแล้ว');
-    });
-
-    resetAllBtn.addEventListener('click', () => {
-      write(LS_KEYS.QUESTIONS, DEFAULT_QUESTIONS);
-      write(LS_KEYS.GAME, { status: 'idle', startedAt: 0, round: 0, timePerQuestion: 20 });
-      write(LS_KEYS.PLAYERS, {});
-      broadcast(LS_KEYS.QUESTIONS); broadcast(LS_KEYS.GAME); broadcast(LS_KEYS.PLAYERS);
-      renderQuestions(); updateGameStatusUI(); renderScoreboard();
-      toast('รีเซ็ตเดโมแล้ว');
-    });
-
-    const modal = document.getElementById('modalOverlay');
-    const modalTitle = document.getElementById('modalTitle');
-    const questionForm = document.getElementById('questionForm');
-    const closeModalBtn = document.getElementById('closeModalBtn');
-    const cancelModalBtn = document.getElementById('cancelModalBtn');
-
-    function openModalFor(id=null) {
-      const editing = !!id;
-      modalTitle.textContent = editing ? 'แก้ไขคำถาม' : 'เพิ่มคำถาม';
-      questionForm.reset();
-      document.getElementById('questionId').value = id || '';
-      if (editing) {
-        const q = getQuestions().find(x => x.id === id);
-        document.getElementById('qInput').value = q.text;
-        document.getElementById('o1').value = q.options[0];
-        document.getElementById('o2').value = q.options[1];
-        document.getElementById('o3').value = q.options[2];
-        document.getElementById('o4').value = q.options[3];
-        document.getElementById('correct').value = String(q.correct);
+    function openModalFor(id=null){
+      const g=getGame();
+      if (g.status==='active'){ toast('แก้ไขได้เฉพาะตอนสถานะ “ว่าง”'); return; }
+      modalTitle.textContent=id?'แก้ไขคำถาม':'เพิ่มคำถาม';
+      questionForm.reset(); $('questionId').value=id||'';
+      if (id){
+        const q=getQuestions().find(x=>x.id===id);
+        $('qInput').value=q.text; $('o1').value=q.options[0]; $('o2').value=q.options[1]; $('o3').value=q.options[2]; $('o4').value=q.options[3];
+        $('correct').value=String(q.correct);
       }
       modal.classList.remove('hidden');
     }
-    function closeModal() { modal.classList.add('hidden'); }
-    addQuestionBtn.addEventListener('click', () => openModalFor(null));
-    closeModalBtn.addEventListener('click', closeModal);
-    cancelModalBtn.addEventListener('click', closeModal);
-    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-
-    questionForm.addEventListener('submit', (e) => {
+    $('closeModalBtn').addEventListener('click',()=>modal.classList.add('hidden'));
+    $('cancelModalBtn').addEventListener('click',()=>modal.classList.add('hidden'));
+    modal.addEventListener('click',(e)=>{ if (e.target===modal) modal.classList.add('hidden'); });
+    questionForm.addEventListener('submit',(e)=>{
       e.preventDefault();
-      const id = document.getElementById('questionId').value || genId();
-      const text = document.getElementById('qInput').value.trim();
-      const opts = [ 'o1','o2','o3','o4' ].map(id => document.getElementById(id).value.trim());
-      const correct = parseInt(document.getElementById('correct').value, 10);
-      if (!text || opts.some(o=>!o)) { toast('กรุณากรอกให้ครบทุกช่อง'); return; }
-      const qs = getQuestions();
-      const exists = qs.findIndex(q => q.id === id);
-      const item = { id, text, options: opts, correct };
-      if (exists >= 0) qs[exists] = item; else qs.push(item);
+      const id=$('questionId').value || gid();
+      const text=$('qInput').value.trim();
+      const opts=['o1','o2','o3','o4'].map(i=>$(i).value.trim());
+      const correct=parseInt($('correct').value,10);
+      if (!text || opts.some(o=>!o)){ toast('กรุณากรอกให้ครบทุกช่อง'); return; }
+      const qs=getQuestions(); const idx=qs.findIndex(q=>q.id===id);
+      const item={ id, text, options:opts, correct };
+      if (idx>=0) qs[idx]=item; else qs.push(item);
       setQuestions(qs);
-      toast(exists >= 0 ? 'อัปเดตคำถามแล้ว' : 'เพิ่มคำถามแล้ว');
-      closeModal();
+      toast(idx>=0?'อัปเดตคำถามแล้ว':'เพิ่มคำถามแล้ว');
+      modal.classList.add('hidden');
     });
 
-    function playerJoinUrl() { return location.origin + location.pathname + '#player'; }
-    function renderQR() {
-      const url = playerJoinUrl();
-      const qrWrap = document.getElementById('qr');
-      qrWrap.innerHTML = '';
-      new QRCode(qrWrap, { text: url, width: 180, height: 180, colorDark : "#000000", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.M });
-      document.getElementById('joinUrlText').textContent = url;
+    // ================================
+    // Game controls (Admin)
+    // ================================
+    const adminGameStatusEl=$('adminGameStatus');
+    function getGame(){ return read(LS.GAME,{ status:'idle', startedAt:0, round:0, roundDuration:120 }); }
+    function setGame(g, push=true){
+      write(LS.GAME,g); if (push && FB.enabled){ FB.set(FB.ref(FB.db,'game'), g).catch(()=>{}); }
+      updateGameStatusUI();
     }
-    document.getElementById('copyJoinBtn').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(playerJoinUrl()); toast('คัดลอกลิงก์แล้ว'); }
-      catch { toast('คัดลอกไม่สำเร็จ'); }
+    function updateGameStatusUI(){
+      const g=getGame();
+      const label=g.status==='active'?'กำลังเล่น':'ว่าง';
+      adminGameStatusEl.textContent=label; adminGameStatusEl.className='font-medium ' + (g.status==='active'?'text-emerald-300':'text-white/70');
+      $('playerGameStatus').textContent=label; $('scoreboardStatus').textContent=label;
+    }
+
+    $('startGameBtn').addEventListener('click', async ()=>{
+      const qs=getQuestions();
+      if (qs.length===0){ toast('โปรดเพิ่มอย่างน้อย 1 คำถาม'); return; }
+      const secs=Math.max(10,Math.min(3600,parseInt(($('roundDurationInput').value||'120'),10)));
+      // เริ่มรอบใหม่: เคลียร์ความคืบหน้าผู้เล่น แต่คงชื่อไว้
+      const players=read(LS.PLAYERS,{});
+      Object.values(players).forEach(p=>{ p.score=0; p.answers={}; p.answeredCount=0; });
+      write(LS.PLAYERS, players);
+      if (FB.enabled){ try { await FB.set(FB.ref(FB.db,'players'), players); } catch(e){} }
+      const ng = { status:'active', startedAt:Date.now(), round:getGame().round+1, roundDuration:secs };
+      setGame(ng, true);
+      toast('เริ่มเกมแล้ว! ผู้เล่นทุกคนเริ่มพร้อมกัน');
     });
-    document.getElementById('openJoinBtn').addEventListener('click', () => { window.open(playerJoinUrl(), '_blank'); });
 
-    const joinForm = document.getElementById('joinForm');
-    const playerNameInput = document.getElementById('playerName');
-    const playerInfo = document.getElementById('playerInfo');
-    const displayName = document.getElementById('displayName');
-    const displayId = document.getElementById('displayId');
-    const leaveBtn = document.getElementById('leaveBtn');
-    const resetProgressBtn = document.getElementById('resetProgressBtn');
+    $('endGameBtn').addEventListener('click', async ()=>{
+      const g=getGame(); const ng={ ...g, status:'idle' };
+      setGame(ng, true); toast('จบเกมแล้ว');
+    });
 
-    const waitingForStart = document.getElementById('waitingForStart');
-    const questionCard = document.getElementById('questionCard');
-    const playerDone = document.getElementById('playerDone');
-    const qIndexEl = document.getElementById('qIndex');
-    const qTotalEl = document.getElementById('qTotal');
-    const qTextEl = document.getElementById('qText');
-    const optionsWrap = document.getElementById('optionsWrap');
-    const answerFeedback = document.getElementById('answerFeedback');
-    const nextQuestionBtn = document.getElementById('nextQuestionBtn');
-    const timeLeftEl = document.getElementById('timeLeft');
-    const timeBarEl = document.getElementById('timeBar');
+    // ================================
+    // Player join + synced names
+    // ================================
+    const SESSION_KEY='quiz_session';
+    function getSession(){ try { return JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null'); } catch { return null; } }
+    function setSession(s){ sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
 
-    const SESSION_KEY = 'quiz_demo_session';
-    function getSession() { try { return JSON.parse(sessionStorage.getItem(SESSION_KEY)) || null; } catch { return null; } }
-    function setSession(s) { sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
+    $('joinForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const name=$('playerName').value.trim();
+      if (!name){ toast('กรุณาใส่ชื่อ'); return; }
+      await joinPlayer(name);
+      $('playerName').value=''; toast('บันทึกชื่อแล้ว — เห็นบนกระดานคะแนนทันที');
+    });
 
-    function joinPlayer(name) {
-      const id = genId();
-      const players = read(LS_KEYS.PLAYERS, {});
-      players[id] = { id, name, score: 0, answers: {}, answeredCount: 0, createdAt: Date.now() };
-      write(LS_KEYS.PLAYERS, players); broadcast(LS_KEYS.PLAYERS);
+    async function joinPlayer(name){
+      const id=gid();
+      const players=read(LS.PLAYERS,{});
+      players[id]={ id, name, score:0, answers:{}, answeredCount:0, createdAt:Date.now() };
+      write(LS.PLAYERS, players); if (FB.enabled){ try{ await FB.set(FB.ref(FB.db,'players'), players); }catch{} }
       setSession({ id, name, roundJoined: getGame().round });
-      updatePlayerHeader();
+      updatePlayerHeader(); renderScoreboard(); updatePlayerViewByStatus();
     }
-    function updatePlayerHeader() {
-      const s = getSession();
-      if (s) {
-        joinForm.classList.add('hidden');
-        playerInfo.classList.remove('hidden');
-        displayName.textContent = s.name;
-        displayId.textContent = s.id;
+
+    function updatePlayerHeader(){
+      const s=getSession();
+      if (s){
+        $('joinForm').classList.add('hidden'); $('playerInfo').classList.remove('hidden');
+        $('displayName').textContent=s.name; $('displayId').textContent=s.id;
       } else {
-        joinForm.classList.remove('hidden');
-        playerInfo.classList.add('hidden');
+        $('joinForm').classList.remove('hidden'); $('playerInfo').classList.add('hidden');
       }
     }
 
-    joinForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = playerNameInput.value.trim();
-      if (!name) { toast('กรุณาใส่ชื่อ'); return; }
-      joinPlayer(name);
-      playerNameInput.value = '';
-      toast('เข้าร่วมเป็นผู้เล่นแล้ว');
-    });
-
-    leaveBtn.addEventListener('click', () => {
-      const s = getSession();
-      if (!s) return;
-      const players = read(LS_KEYS.PLAYERS, {});
+    $('leaveBtn').addEventListener('click', async ()=>{
+      const s=getSession(); if(!s) return;
+      const players=read(LS.PLAYERS,{});
       delete players[s.id];
-      write(LS_KEYS.PLAYERS, players); broadcast(LS_KEYS.PLAYERS);
+      write(LS.PLAYERS, players); if (FB.enabled){ try{ await FB.set(FB.ref(FB.db,'players'), players); }catch{} }
       sessionStorage.removeItem(SESSION_KEY);
-      updatePlayerHeader();
-      toast('ออกจากเกมแล้ว');
-      updatePlayerViewByStatus();
+      updatePlayerHeader(); renderScoreboard(); updatePlayerViewByStatus(); toast('ออกจากเกมแล้ว');
     });
 
-    resetProgressBtn.addEventListener('click', () => {
-      const s = getSession();
-      if (!s) return;
-      const players = read(LS_KEYS.PLAYERS, {});
+    $('resetProgressBtn').addEventListener('click', async ()=>{
+      const s=getSession(); if(!s) return;
+      const players=read(LS.PLAYERS,{});
       if (!players[s.id]) return;
-      players[s.id].score = 0;
-      players[s.id].answers = {};
-      players[s.id].answeredCount = 0;
-      write(LS_KEYS.PLAYERS, players); broadcast(LS_KEYS.PLAYERS);
+      players[s.id].score=0; players[s.id].answers={}; players[s.id].answeredCount=0;
+      write(LS.PLAYERS, players); if (FB.enabled){ try{ await FB.set(FB.ref(FB.db,'players'), players); }catch{} }
       toast('รีเซ็ตความคืบหน้าแล้ว');
-      updatePlayerViewByStatus();
     });
 
-    let currentOrder = [];
-    let currentIdx = 0;
-    let currentQ = null;
-    let timerId = null;
-    let timeLeft = 0;
-    let questionStartTime = 0;
+    // ================================
+    // Player play flow (randomized per player, start together)
+    // ================================
+    const waitingForStart=$('waitingForStart');
+    const questionCard=$('questionCard');
+    const playerDone=$('playerDone');
+    const qIndexEl=$('qIndex'); const qTotalEl=$('qTotal'); const qTextEl=$('qText');
+    const optionsWrap=$('optionsWrap'); const answerFeedback=$('answerFeedback');
+    const nextQuestionBtn=$('nextQuestionBtn');
+    const roundTimeText=$('roundTimeText'); const roundTimeBar=$('roundTimeBar');
 
-    function randomizeOrder(qs) {
-      const arr = qs.map(q => q.id);
-      for (let i = arr.length -1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+    let currentOrder=[]; let currentIdx=0; let currentQ=null;
+    let roundTimer=null;
+
+    function randomizeOrder(qs){
+      const arr=qs.map(q=>q.id);
+      for (let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
       return arr;
     }
 
-    function updatePlayerViewByStatus() {
-      const s = getSession();
-      const g = getGame();
-      updatePlayerHeader();
-      if (!s) { waitingForStart.classList.remove('hidden'); questionCard.classList.add('hidden'); playerDone.classList.add('hidden'); return; }
-      if (g.status !== 'active') { waitingForStart.classList.remove('hidden'); questionCard.classList.add('hidden'); playerDone.classList.add('hidden'); return; }
-      if (s.roundJoined !== g.round) { setSession({ ...s, roundJoined: g.round }); }
-      const qs = getQuestions();
-      if (qs.length === 0) { waitingForStart.classList.remove('hidden'); questionCard.classList.add('hidden'); playerDone.classList.add('hidden'); return; }
-      const players = read(LS_KEYS.PLAYERS, {});
-      const me = players[s.id];
-      if (!me) { waitingForStart.classList.remove('hidden'); questionCard.classList.add('hidden'); playerDone.classList.add('hidden'); return; }
+    function updatePlayerViewByStatus(){
+      const s=getSession(); const g=getGame(); const qs=getQuestions(); const players=read(LS.PLAYERS,{});
+      updateRoundTimerUI();
+      if (!s || !players[s.id]){
+        waitingForStart.classList.remove('hidden'); questionCard.classList.add('hidden'); playerDone.classList.add('hidden'); return;
+      }
+      if (g.status!=='active'){
+        waitingForStart.classList.remove('hidden'); questionCard.classList.add('hidden'); playerDone.classList.add('hidden'); return;
+      }
+      if (qs.length===0){
+        waitingForStart.classList.remove('hidden'); questionCard.classList.add('hidden'); playerDone.classList.add('hidden'); return;
+      }
+
+      // เมื่อเริ่มรอบใหม่ รีเซ็ตการสุ่มของผู้เล่นคนนั้น
+      if (s.roundJoined !== g.round){
+        setSession({ ...s, roundJoined: g.round });
+        currentOrder = [];
+        currentIdx = 0;
+      }
       if (!currentOrder.length) currentOrder = randomizeOrder(qs);
-      const answeredIds = Object.keys(me.answers || {});
-      const nextIdx = currentOrder.findIndex(qid => !answeredIds.includes(qid));
-      if (nextIdx === -1) { waitingForStart.classList.add('hidden'); questionCard.classList.add('hidden'); playerDone.classList.remove('hidden'); return; }
-      currentIdx = nextIdx;
-      const qid = currentOrder[currentIdx];
-      currentQ = qs.find(x => x.id === qid);
-      renderCurrentQuestion(qs.length, currentIdx, currentQ, g.timePerQuestion);
+
+      const me = players[s.id];
+      const answeredIds = Object.keys(me.answers||{});
+      const nextIdx=currentOrder.findIndex(qid=>!answeredIds.includes(qid));
+      if (nextIdx===-1){
+        waitingForStart.classList.add('hidden'); questionCard.classList.add('hidden'); playerDone.classList.remove('hidden'); return;
+      }
+      currentIdx=nextIdx;
+      const qid=currentOrder[currentIdx];
+      currentQ=qs.find(x=>x.id===qid);
+      renderCurrentQuestion(qs.length, currentIdx, currentQ);
     }
 
-    function renderCurrentQuestion(total, idx, q, seconds) {
-      clearTimer();
-      waitingForStart.classList.add('hidden');
-      playerDone.classList.add('hidden');
-      questionCard.classList.remove('hidden');
+    function msToMMSS(ms){
+      const sec=Math.max(0,Math.floor(ms/1000));
+      const m=Math.floor(sec/60).toString().padStart(2,'0');
+      const s=(sec%60).toString().padStart(2,'0');
+      return `${m}:${s}`;
+    }
+
+    function updateRoundTimerUI(){
+      const g=getGame();
+      const now=Date.now();
+      const total=g.roundDuration||120;
+      let left=0;
+      if (g.status==='active'){
+        const elapsed=(now - (g.startedAt||now))/1000;
+        left=Math.max(0, total - elapsed);
+      } else {
+        left=total;
+      }
+      roundTimeText.textContent = msToMMSS(left*1000);
+      const pct = g.status==='active' ? Math.max(0, Math.min(100, ((total-left)/total)*100)) : 0;
+      roundTimeBar.style.width = pct + '%';
+
+      if (g.status==='active' && left<=0){
+        setGame({ ...g, status:'idle' });
+        waitingForStart.classList.add('hidden'); questionCard.classList.add('hidden'); playerDone.classList.remove('hidden');
+      }
+      if (roundTimer) clearTimeout(roundTimer);
+      roundTimer=setTimeout(updateRoundTimerUI, 250);
+    }
+
+    function renderCurrentQuestion(total, idx, q){
+      waitingForStart.classList.add('hidden'); playerDone.classList.add('hidden'); questionCard.classList.remove('hidden');
       answerFeedback.classList.add('hidden');
-      nextQuestionBtn.classList.add('hidden');
-      qTotalEl.textContent = total;
-      qIndexEl.textContent = idx + 1;
-      qTextEl.textContent = q.text;
-      optionsWrap.innerHTML = '';
-      const letters = ['A','B','C','D'];
-      q.options.forEach((opt, i) => {
-        const btn = document.createElement('button');
-        btn.className = 'shine px-4 py-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-left transition group';
-        btn.innerHTML = `
-          <div class="flex items-start gap-3">
-            <div class="h-8 w-8 grid place-items-center rounded-lg bg-white/10 border border-white/10 text-white/70 group-hover:text-white">${letters[i]}</div>
-            <div class="leading-snug">${escapeHtml(opt)}</div>
-          </div>
-        `;
-        btn.addEventListener('click', () => submitAnswer(i));
+      qTotalEl.textContent=total; qIndexEl.textContent=idx+1; qTextEl.textContent=q.text;
+      optionsWrap.innerHTML='';
+      const letters=['A','B','C','D'];
+      q.options.forEach((opt,i)=>{
+        const btn=document.createElement('button'); btn.type='button';
+        btn.className='w-full min-h-[56px] px-5 py-4 rounded-2xl bg-white/10 hover:bg-white/15 active:bg-white/20 border border-white/10 text-left transition';
+        btn.setAttribute('aria-label','เลือก '+letters[i]);
+        btn.innerHTML=`
+          <div class="flex items-start gap-4">
+            <div class="h-8 w-8 grid place-items-center rounded-xl bg-white/10 border border-white/10 text-white/80">${letters[i]}</div>
+            <div class="leading-snug">${esc(opt)}</div>
+          </div>`;
+        addTap(btn, ()=>submitAnswer(i));
         optionsWrap.appendChild(btn);
       });
-      timeLeft = seconds;
-      timeLeftEl.textContent = seconds + 'ว';
-      timeBarEl.style.width = '100%';
-      questionStartTime = Date.now();
-      timerId = setInterval(() => {
-        const elapsed = Math.floor((Date.now() - questionStartTime) / 1000);
-        const left = Math.max(0, seconds - elapsed);
-        timeLeft = left;
-        timeLeftEl.textContent = left + 'ว';
-        const pct = Math.max(0, Math.min(100, (left / seconds) * 100));
-        timeBarEl.style.width = pct + '%';
-        if (left <= 0) { clearTimer(); lockOptions(); showFeedback(false, 0, q.correct, 'เวลาหมด!'); nextQuestionBtn.classList.remove('hidden'); }
-      }, 200);
+
+      function submitAnswer(choiceIdx){
+        const s=getSession(); if (!s) return;
+        const players=read(LS.PLAYERS,{});
+        const me=players[s.id]; if (!me) return;
+
+        const correct = choiceIdx===q.correct;
+        const points = correct ? 1000 : 0; // สูงสุดต่อข้อ 1000 ตามโจทย์ก่อนหน้า (ปรับได้ภายหลัง)
+
+        me.answers = me.answers || {};
+        me.answers[q.id]=points;
+        me.answeredCount=Object.keys(me.answers).length;
+        me.score=Object.values(me.answers).reduce((a,b)=>a+b,0);
+
+        players[s.id]=me;
+        write(LS.PLAYERS,players); broadcast(LS.PLAYERS);
+        if (FB.enabled){ try{ FB.set(FB.ref(FB.db,'players'), players); }catch{} }
+
+        showFeedback(correct, points, q.correct);
+      }
     }
 
-    function clearTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
-    function lockOptions() { optionsWrap.querySelectorAll('button').forEach(b => b.disabled = true); }
+    nextQuestionBtn.addEventListener('click', ()=>{
+      const s=getSession(); if (!s) return;
+      const players=read(LS.PLAYERS,{}); const me=players[s.id]; if (!me) return;
+      const qs=getQuestions(); const answeredIds=Object.keys(me.answers||{});
+      const nextIdx=currentOrder.findIndex(qid=>!answeredIds.includes(qid));
+      if (nextIdx===-1){ questionCard.classList.add('hidden'); playerDone.classList.remove('hidden'); return; }
+      currentIdx=nextIdx; const qid=currentOrder[currentIdx]; currentQ=qs.find(x=>x.id===qid);
+      renderCurrentQuestion(qs.length, currentIdx, currentQ);
+    });
 
-    function submitAnswer(choiceIdx) {
-      lockOptions(); clearTimer();
-      const s = getSession();
-      const players = read(LS_KEYS.PLAYERS, {});
-      const me = players[s.id]; if (!me) return;
-      const g = getGame();
-      const correct = choiceIdx === currentQ.correct;
-      const elapsed = Math.min(g.timePerQuestion, Math.max(0, Math.floor((Date.now() - questionStartTime)/1000)));
-      const speedFactor = Math.max(0, (g.timePerQuestion - elapsed) / g.timePerQuestion);
-      const scoreGain = correct ? Math.floor(300 + 700 * speedFactor) : 0;
-      me.answers[currentQ.id] = scoreGain;
-      me.answeredCount = Object.keys(me.answers).length;
-      me.score = Object.values(me.answers).reduce((a,b)=>a+b, 0);
-      players[s.id] = me;
-      write(LS_KEYS.PLAYERS, players); broadcast(LS_KEYS.PLAYERS);
-      showFeedback(correct, scoreGain, currentQ.correct);
-      nextQuestionBtn.classList.remove('hidden');
-    }
-
-    function showFeedback(correct, points, correctIdx, extra='') {
+    function showFeedback(correct, points, correctIdx){
       answerFeedback.classList.remove('hidden');
-      answerFeedback.className = 'rounded-xl border p-4 ' + (correct ? 'border-emerald-400/50 bg-emerald-400/10' : 'border-rose-400/50 bg-rose-400/10');
-      answerFeedback.innerHTML = `
+      answerFeedback.className='rounded-xl border p-4 ' + (correct?'border-emerald-400/50 bg-emerald-400/10':'border-rose-400/50 bg-rose-400/10');
+      answerFeedback.innerHTML=`
         <div class="flex items-start gap-3">
-          <div class="h-8 w-8 grid place-items-center rounded-lg ${correct ? 'bg-emerald-500/30' : 'bg-rose-500/30'}">
+          <div class="h-8 w-8 grid place-items-center rounded-lg ${correct?'bg-emerald-500/30':'bg-rose-500/30'}">
             <svg width="18" height="18" viewBox="0 0 24 24">
-              ${correct
-                ? '<path fill="currentColor" d="M9 16.17 4.83 12 3.41 13.41 9 19 21 7 19.59 5.59z"/>'
-                : '<path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>'}
+              ${correct ? '<path fill="currentColor" d="M9 16.17 4.83 12 3.41 13.41 9 19l12-12-1.41-1.41z"/>' : '<path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>'}
             </svg>
           </div>
           <div>
-            <p class="font-semibold">${correct ? 'ถูกต้อง!' : 'ไม่ถูกต้อง'}</p>
-            <p class="text-sm text-white/80 mt-1">+${points} คะแนน ${extra ? '• ' + escapeHtml(extra) : ''}</p>
-            ${!correct ? `<p class="text-sm text-white/70 mt-1">คำตอบที่ถูกต้อง: ${['A','B','C','D'][correctIdx]}</p>` : ''}
+            <p class="font-semibold">${correct?'ถูกต้อง!':'ไม่ถูกต้อง'}</p>
+            <p class="text-sm text-white/80 mt-1">+${points} คะแนน</p>
+            ${!correct?`<p class="text-sm text-white/70 mt-1">คำตอบที่ถูกต้อง: ${['A','B','C','D'][correctIdx]}</p>`:''}
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
-    nextQuestionBtn.addEventListener('click', () => { updatePlayerViewByStatus(); });
+    // ================================
+    // Scoreboard
+    // ================================
+    const podiumEl=$('podium'); const scoreRowsEl=$('scoreRows');
+    $('refreshBoardBtn').addEventListener('click', renderScoreboard);
+    $('clearBoardBtn').addEventListener('click', async ()=>{
+      write(LS.PLAYERS,{}); if (FB.enabled){ try{ await FB.set(FB.ref(FB.db,'players'), {}); }catch{} }
+      renderScoreboard(); toast('ลบผู้เล่นเดโมแล้ว');
+    });
 
-    const podiumEl = document.getElementById('podium');
-    const scoreRowsEl = document.getElementById('scoreRows');
-    const refreshBoardBtn = document.getElementById('refreshBoardBtn');
-    const clearBoardBtn = document.getElementById('clearBoardBtn');
-
-    function getSortedPlayers() {
-      const players = read(LS_KEYS.PLAYERS, {});
-      return Object.values(players).sort((a,b) => { if (b.score !== a.score) return b.score - a.score; return (a.createdAt || 0) - (b.createdAt || 0); });
+    function getSortedPlayers(){
+      const players=read(LS.PLAYERS,{});
+      return Object.values(players).sort((a,b)=>(b.score-a.score)||((a.createdAt||0)-(b.createdAt||0)));
     }
-
-    function renderScoreboard() {
-      const players = getSortedPlayers();
-      podiumEl.innerHTML = '';
-      const tops = players.slice(0,3);
-      const medals = ['🥇','🥈','🥉'];
-      const colors = ['from-amber-400/30 to-amber-400/10','from-slate-300/30 to-slate-300/10','from-amber-800/30 to-amber-800/10'];
-      for (let i=0; i<3; i++) {
-        const p = tops[i];
-        const card = document.createElement('div');
-        card.className = 'rounded-2xl p-5 border border-white/10 bg-gradient-to-br ' + (colors[i] || 'from-white/10 to-white/5');
+    function renderScoreboard(){
+      const players=getSortedPlayers();
+      podiumEl.innerHTML='';
+      const tops=players.slice(0,3);
+      const medals=['🥇','🥈','🥉'];
+      const colors=['from-amber-400/30 to-amber-400/10','from-slate-300/30 to-slate-300/10','from-amber-800/30 to-amber-800/10'];
+      for (let i=0;i<3;i++){
+        const p=tops[i]; const card=document.createElement('div');
+        card.className='rounded-2xl p-5 border border-white/10 bg-gradient-to-br '+(colors[i]||'from-white/10 to-white/5');
         card.innerHTML = p ? `
           <div class="text-3xl">${medals[i]}</div>
-          <div class="mt-2 text-lg font-semibold">${escapeHtml(p.name)}</div>
-          <div class="text-white/70 text-sm">${p.answeredCount || 0} ข้อ</div>
-          <div class="mt-3 text-2xl font-bold">${p.score}</div>
-        ` : `
-          <div class="text-white/60">กำลังรอผู้เล่น...</div>
-        `;
+          <div class="mt-2 text-lg font-semibold">${esc(p.name)}</div>
+          <div class="mt-3 text-2xl font-bold">${Math.round(p.score||0)}</div>
+        ` : `<div class="text-white/60">กำลังรอผู้เล่น...</div>`;
         podiumEl.appendChild(card);
       }
-
-      scoreRowsEl.innerHTML = '';
-      players.forEach((p, idx) => {
-        const row = document.createElement('div');
-        row.className = 'grid grid-cols-12 items-center bg-white/[0.02] hover:bg-white/[0.04] transition';
-        row.innerHTML = `
+      scoreRowsEl.innerHTML='';
+      players.forEach((p,idx)=>{
+        const row=document.createElement('div');
+        row.className='grid grid-cols-12 items-center bg-white/[0.02] hover:bg-white/[0.04] transition';
+        row.innerHTML=`
           <div class="col-span-1 py-3 pl-4 text-white/80">${idx+1}</div>
-          <div class="col-span-5 py-3">${escapeHtml(p.name)}</div>
-          <div class="col-span-3 py-3">${p.answeredCount || 0}</div>
-          <div class="col-span-3 py-3 pr-4 text-right font-semibold">${p.score}</div>
-        `;
+          <div class="col-span-7 py-3">${esc(p.name)}</div>
+          <div class="col-span-4 py-3 pr-4 text-right font-semibold">${Math.round(p.score||0)}</div>`;
         scoreRowsEl.appendChild(row);
       });
     }
 
-    refreshBoardBtn.addEventListener('click', renderScoreboard);
-    clearBoardBtn.addEventListener('click', () => {
-      write(LS_KEYS.PLAYERS, {}); broadcast(LS_KEYS.PLAYERS);
-      renderScoreboard();
-      toast('ลบผู้เล่นเดโมแล้ว');
-    });
-
-    window.addEventListener('storage', (e) => {
-      if (!e) return;
-      if (e.key && e.key.startsWith(LS_KEYS.PLAYERS)) { if (desiredViewFromHash() === 'scoreboard') renderScoreboard(); }
-      if (e.key && (e.key.startsWith(LS_KEYS.GAME))) {
-        updateGameStatusUI();
-        if (desiredViewFromHash() === 'player') updatePlayerViewByStatus();
-        if (desiredViewFromHash() === 'scoreboard') renderScoreboard();
+    // ================================
+    // QR join link (player-only + embedded config)
+    // ================================
+    function playerJoinUrl(){
+      const cfg = loadCfg() || EMBEDDED_FB_CONFIG;
+      try{
+        const encoded=encodeURIComponent(btoa(JSON.stringify(cfg)));
+        return location.origin + location.pathname + '?fb='+encoded + '#player-only';
+      } catch {
+        return location.origin + location.pathname + '#player-only';
       }
-      if (e.key && e.key.startsWith(LS_KEYS.QUESTIONS)) {
-        renderQuestions();
-        if (desiredViewFromHash() === 'player') updatePlayerViewByStatus();
-      }
+    }
+    function renderQR(){
+      const url=playerJoinUrl();
+      const qrWrap=$('qr'); if (!qrWrap) return;
+      qrWrap.innerHTML='';
+      new QRCode(qrWrap,{ text:url, width:220, height:220, colorDark:"#000", colorLight:"#fff", correctLevel:QRCode.CorrectLevel.M });
+      $('joinUrlText').textContent=url;
+    }
+    $('copyJoinBtn').addEventListener('click', async ()=>{
+      try{ await navigator.clipboard.writeText(playerJoinUrl()); toast('คัดลอกลิงก์แล้ว'); }catch{ toast('คัดลอกไม่สำเร็จ'); }
     });
+    function openQrFullscreen(){
+      const overlay=document.createElement('div'); overlay.className='fixed inset-0 z-[100] bg-black/90 grid place-items-center p-6';
+      overlay.innerHTML=`
+        <div class="relative w-full max-w-[92vmin] aspect-square bg-white rounded-2xl p-4">
+          <button id="closeQrFull" class="absolute -top-10 right-0 px-3 py-2 rounded bg-white/10 border border-white/20 text-white">ปิด</button>
+          <div id="qrFullHolder" class="w-full h-full grid place-items-center"></div>
+          <div class="absolute -bottom-10 left-1/2 -translate-x-1/2 text-white/80 text-sm">สแกนเพื่อเข้าร่วม (ผู้เล่นเท่านั้น): <span class="underline">${esc(playerJoinUrl())}</span></div>
+        </div>`;
+      document.body.appendChild(overlay);
+      new QRCode(overlay.querySelector('#qrFullHolder'), { text: playerJoinUrl(), width: 1000, height: 1000, colorDark:'#000', colorLight:'#fff', correctLevel: QRCode.CorrectLevel.M });
+      overlay.addEventListener('click',(e)=>{ if (e.target===overlay) overlay.remove(); });
+      overlay.querySelector('#closeQrFull').addEventListener('click',()=>overlay.remove());
+    }
+    $('qrShowBigBtn').addEventListener('click', openQrFullscreen);
+    $('qrFullscreenBtn').addEventListener('click', openQrFullscreen);
 
-    function escapeHtml(str) {
-      return (str ?? '').toString().replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+    // ================================
+    // Player-only Mode
+    // ================================
+    function onlyPlayerModeIfHash(){
+      const isOnly=(location.hash||'').toLowerCase()==='#player-only';
+      const topNav=$('topNav'), header=$('siteHeader'), intro=$('intro');
+      if (isOnly){
+        topNav?.classList.add('hidden'); header?.classList.add('hidden'); intro?.classList.add('hidden');
+        $('view-admin')?.classList.add('hidden'); $('view-scoreboard')?.classList.add('hidden');
+        showView('player');
+      } else {
+        topNav?.classList.remove('hidden'); header?.classList.remove('hidden'); intro?.classList.remove('hidden');
+      }
     }
 
-    function mount() {
-      showView(desiredViewFromHash());
-      renderQuestions();
-      updateGameStatusUI();
-      updatePlayerHeader();
-      updatePlayerViewByStatus();
-      renderScoreboard();
-      if (desiredViewFromHash() === 'admin') renderQR();
+    // ================================
+    // Storage sync for multi-tab (local)
+    // ================================
+    window.addEventListener('storage',(e)=>{
+      if (!e) return;
+      if (e.key && e.key.startsWith(LS.PLAYERS)){ renderScoreboard(); updatePlayerHeader(); if (desiredView()==='player') updatePlayerViewByStatus(); }
+      if (e.key && e.key.startsWith(LS.GAME)){ updateGameStatusUI(); if (desiredView()==='player') updatePlayerViewByStatus(); }
+      if (e.key && e.key.startsWith(LS.QUESTIONS)){ renderQuestions(); updateAdminCounts(); }
+    });
+
+    // ================================
+    // Admin Firebase controls
+    // ================================
+    $('connectFirebaseBtn').addEventListener('click', async ()=>{
+      const raw=$('fbConfigInput').value.trim();
+      if (!raw){
+        const cfg=loadCfg() || EMBEDDED_FB_CONFIG; saveCfg(cfg); await connectWithConfig(cfg); toast('เชื่อมต่อด้วยค่าเริ่มต้น');
+      } else {
+        try{ const cfg=JSON.parse(raw); if ($('rememberCfg').checked) saveCfg(cfg); await connectWithConfig(cfg); }
+        catch{ toast('รูปแบบ JSON ไม่ถูกต้อง'); }
+      }
+    });
+    $('disconnectFirebaseBtn').addEventListener('click', ()=>{
+      FB={ app:null, db:null, enabled:false, ref:null, onValue:null, set:null };
+      $('fbStateLabel') && ($('fbStateLabel').textContent='ยังไม่ได้เชื่อมต่อ'); toast('ตัดการเชื่อมต่อแล้ว');
+    });
+
+    // ================================
+    // Mount
+    // ================================
+    async function mount(){
+      const paramCfg=getFbFromUrl();
+      if (paramCfg){ try{ saveCfg(paramCfg); }catch{} await connectWithConfig(paramCfg); }
+      else { const saved=loadCfg(); if (saved) await connectWithConfig(saved); else await connectWithConfig(EMBEDDED_FB_CONFIG); }
+
+      const hv=desiredView();
+      if (hv==='player-only') showView('player'); else showView(hv);
+      if (!FB.enabled){
+        // เติมข้อมูลเดโม่ครั้งแรก
+        if (!read(LS.QUESTIONS)) write(LS.QUESTIONS, DEFAULT_QUESTIONS);
+      }
+      renderQuestions(); updateAdminCounts(); updateGameStatusUI(); renderScoreboard(); updatePlayerHeader();
+      if (hv==='admin') renderQR();
+      onlyPlayerModeIfHash();
+      // เริ่มนับเวลารวมทันทีถ้า Active
+      updateRoundTimerUI();
     }
     mount();
   </script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98309e8df75210f8',t:'MTc1ODUzMTcwNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9840376b44b755a1',t:'MTc1ODY5NTI1Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
