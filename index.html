@@ -2,61 +2,56 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <title>เกมตอบคำถาม — เริ่มพร้อมกันเมื่อผู้ดูแลกดเริ่ม + ซิงก์ชื่อผู้เล่น + สุ่มคำถาม</title>
+  <title>เกมตอบคำถามแบบเรียลไทม์ — ซิงก์เป๊ะ ไม่ข้ามข้อ แต่ละเครื่องได้ชุดคำถามของตัวเอง</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    .fade-enter { opacity: 0; transform: translateY(8px); }
-    .fade-enter-active { opacity: 1; transform: translateY(0); transition: all .25s ease; }
-    .tap-friendly { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; }
-    body { overscroll-behavior: contain; }
+    body { box-sizing: border-box; }
+    .fade-enter{opacity:0;transform:translateY(6px)}
+    .fade-enter-active{opacity:1;transform:translateY(0);transition:all .2s ease}
   </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-fuchsia-800 text-white tap-friendly">
-  <!-- Header -->
-  <header id="siteHeader" class="w-full border-b border-white/10 sticky top-0 z-30 backdrop-blur">
+<body class="min-h-screen bg-gradient-to-br from-indigo-900 via-violet-900 to-fuchsia-900 text-white">
+  <header class="sticky top-0 z-30 backdrop-blur border-b border-white/10">
     <div class="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between">
       <div class="flex items-center gap-3">
         <div class="h-9 w-9 rounded-lg bg-white/10 grid place-items-center">
-          <svg width="20" height="20" viewBox="0 0 24 24" class="text-fuchsia-300"><path fill="currentColor" d="M12 2 2 7l10 5 10-5-10-5Zm0 9L2 7v10l10 5 10-5V7Z"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" class="text-fuchsia-300"><path fill="currentColor" d="M12 2 2 7l10 5 10-5-10-5Zm0 9L2 7v10l10 5 10-5V7Z"/></svg>
         </div>
         <div>
-          <h1 class="text-lg font-semibold tracking-wide">เกมตอบคำถาม (ซิงก์สด • เริ่มพร้อมกัน)</h1>
-          <p class="text-xs text-white/70">QR ผู้เล่นเท่านั้น • Firebase สด • รองรับทุกอุปกรณ์</p>
+          <h1 class="text-lg font-semibold">เกมตอบคำถาม (ซิงก์ตามผู้เล่นแบบเรียลไทม์)</h1>
+          <p class="text-xs text-white/70">ไม่ข้ามก่อน/หลังเวลา • ลำดับคำถามเฉพาะเครื่อง • ให้คะแนนตามความเร็ว</p>
         </div>
       </div>
-      <nav id="topNav" class="flex items-center gap-2">
-        <button type="button" data-nav="player" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition">ผู้เล่น</button>
-        <button type="button" data-nav="admin" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition">ผู้ดูแล</button>
-        <button type="button" data-nav="scoreboard" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition">กระดานคะแนน</button>
-        <span class="hidden md:inline text-[10px] ml-3 px-2 py-1 rounded bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">Web • Mobile • Desktop</span>
+      <nav class="flex items-center gap-2">
+        <button data-nav="player" class="nav-btn px-3 py-2 rounded-lg text-sm hover:bg-white/10">ผู้เล่น</button>
+        <button data-nav="admin" class="nav-btn px-3 py-2 rounded-lg text-sm hover:bg-white/10">ผู้ดูแล</button>
+        <button data-nav="score" class="nav-btn px-3 py-2 rounded-lg text-sm hover:bg-white/10">กระดานคะแนน</button>
       </nav>
     </div>
   </header>
 
   <main class="max-w-6xl mx-auto px-5 py-8 space-y-8">
-    <!-- Intro -->
-    <section id="intro" class="rounded-2xl bg-white/5 border border-white/10 p-5">
+    <section class="rounded-2xl bg-white/5 border border-white/10 p-5">
       <p class="text-sm text-white/90">
-        ผู้ดูแลกด “เริ่มเกม” แล้วผู้เล่นทุกคนจะเริ่มพร้อมกันทันที ระบบจะ “สุ่มลำดับคำถามให้แต่ละคน” โดยจำและซิงก์ชื่อผู้เล่นแบบเรียลไทม์ผ่าน Firebase รองรับทุกแพลตฟอร์ม เล่นลื่นไหลไม่สะดุด
+        ระบบนี้ทำให้ทุกอุปกรณ์เห็นสถานะตรงกันแบบเรียลไทม์ ข้อจะเดินต่อก็ต่อเมื่อบันทึกคำตอบเสร็จจริงเท่านั้น และผู้เล่นแต่ละคนจะได้ลำดับคำถามไม่ซ้ำกัน (เก็บไว้บนเซิร์ฟเวอร์) จึงไม่สับสนแม้เล่นพร้อมกันจำนวนมาก
       </p>
     </section>
 
     <!-- PLAYER -->
-    <section id="view-player" class="view hidden fade-enter">
+    <section id="view-player" class="fade-enter">
       <div class="grid lg:grid-cols-3 gap-6">
-        <!-- Join -->
         <div class="lg:col-span-1 rounded-2xl bg-white/5 border border-white/10 p-6 space-y-5">
           <h2 class="text-xl font-semibold">เข้าร่วมเกม</h2>
           <form id="joinForm" class="space-y-4">
             <div>
               <label class="block text-sm mb-1">ชื่อของคุณ</label>
-              <input id="playerName" maxlength="24" required placeholder="เช่น อเล็กซ์"
+              <input id="playerName" maxlength="30" required placeholder="เช่น อเล็กซ์"
                      class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-fuchsia-400/60" />
             </div>
-            <button type="submit" class="w-full py-3 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-600 active:bg-fuchsia-700 transition font-semibold">บันทึกชื่อ</button>
-            <p class="text-xs text-white/70">บันทึกแล้วชื่อจะขึ้นที่กระดานคะแนนทันที</p>
+            <button type="submit" class="w-full py-3 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-600 font-semibold">บันทึกชื่อ</button>
+            <p class="text-xs text-white/70">เมื่อผู้ดูแลเริ่มเกม คำถามจะขึ้นอัตโนมัติ</p>
           </form>
 
           <div id="playerInfo" class="hidden space-y-3">
@@ -71,16 +66,15 @@
             </div>
             <div class="flex gap-2">
               <button type="button" id="leaveBtn" class="px-3 py-2 text-sm rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">ออกจากเกม</button>
-              <button type="button" id="resetProgressBtn" class="px-3 py-2 text-sm rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">รีเซ็ตความคืบหน้า</button>
+              <button type="button" id="resetMeBtn" class="px-3 py-2 text-sm rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">รีเซ็ตความคืบหน้า</button>
             </div>
           </div>
 
-          <div class="rounded-xl bg-amber-500/10 border border-amber-400/30 p-3 text-amber-200 text-sm">
-            ผู้เล่นจะเริ่มตอบได้เมื่อผู้ดูแลกด “เริ่มเกม” แล้วเท่านั้น
+          <div class="rounded-xl bg-amber-500/10 border border-amber/20 p-3 text-amber-200 text-sm">
+            ถ้ารอนานผิดปกติ กด "ซิงก์ตอนนี้" ที่กล่องคำถามได้เลย
           </div>
         </div>
 
-        <!-- Play area -->
         <div class="lg:col-span-2 rounded-2xl bg-white/5 border border-white/10 p-6 space-y-5">
           <div class="flex items-center justify-between">
             <h2 class="text-xl font-semibold">คำถาม</h2>
@@ -89,46 +83,57 @@
 
           <!-- Round timer -->
           <div class="rounded-xl bg-white/10 border border-white/10 p-4">
-            <div class="flex items-center justify-between">
-              <p class="text-sm text-white/80">เวลารวมของรอบ</p>
-              <div class="text-sm"><span id="roundTimeText">00:00</span></div>
+            <div class="flex items-center justify-between text-sm">
+              <p class="text-white/80">เวลารวมของรอบ</p>
+              <div><span id="roundTimeText">00:00</span></div>
             </div>
             <div class="h-2 w-full rounded-full bg-white/10 overflow-hidden mt-3">
-              <div id="roundTimeBar" class="h-full bg-gradient-to-r from-emerald-400 to-fuchsia-400" style="width: 0%"></div>
+              <div id="roundTimeBar" class="h-full bg-gradient-to-r from-emerald-400 to-fuchsia-400" style="width:0%"></div>
             </div>
           </div>
 
-          <div id="waitingForStart" class="rounded-xl border border-white/10 p-6 bg-white/5">
+          <!-- Waiting -->
+          <div id="waiting" class="rounded-xl border border-white/10 p-6 bg-white/5 space-y-3">
             <p class="text-white/80">กำลังรอผู้ดูแลเริ่มเกม…</p>
-            <p class="text-sm text-white/60 mt-1">คงหน้านี้ไว้ เมื่อเริ่มแล้วระบบจะสุ่มลำดับคำถามให้คุณอัตโนมัติ</p>
+            <div class="flex gap-2">
+              <button id="syncBtn" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-sm">ซิงก์ตอนนี้</button>
+              <span id="syncHint" class="text-xs text-white/60 self-center hidden">กำลังซิงก์…</span>
+            </div>
           </div>
 
+          <!-- Question -->
           <div id="questionCard" class="hidden space-y-5">
             <div class="flex items-center justify-between">
-              <div class="text-sm text-white/70">ข้อที่ <span id="qIndex">1</span> จาก <span id="qTotal">1</span></div>
-              <div class="text-sm text-white/70">แตะเพื่อเลือกคำตอบ</div>
+              <div class="text-sm text-white/70">ข้อที่ <span id="qIndex">1</span>/<span id="qTotal">1</span></div>
+              <div class="text-sm text-white/70 flex items-center gap-3">
+                <span>แตะเพื่อเลือกคำตอบ</span>
+                <span class="px-2 py-1 rounded bg-white/10 border border-white/10">ความเร็ว: <span id="speedHint">0</span></span>
+              </div>
             </div>
             <div class="rounded-xl bg-white/10 border border-white/10 p-5">
               <p id="qText" class="text-lg leading-relaxed"></p>
             </div>
             <div id="optionsWrap" class="grid sm:grid-cols-2 gap-4"></div>
+
             <div id="answerFeedback" class="hidden rounded-xl border border-white/10 p-4"></div>
+
             <div class="flex items-center justify-between pt-2">
-              <div class="text-sm text-white/70">คะแนนสูงสุดต่อข้อ: 1000</div>
-              <button type="button" id="nextQuestionBtn" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 font-semibold">ข้อต่อไป</button>
+              <div class="text-sm text-white/70">คะแนนสูงสุดต่อข้อ: 1000 • <span id="perQTimeLabel">20</span> วินาที</div>
+              <button type="button" id="nextBtn" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 font-semibold disabled:opacity-50 disabled:cursor-not-allowed" disabled>ข้อต่อไป</button>
             </div>
           </div>
 
+          <!-- Done -->
           <div id="playerDone" class="hidden rounded-2xl border border-white/10 p-6 bg-white/5 space-y-2">
-            <h3 class="text-lg font-semibold">จบรอบแล้ว!</h3>
-            <p class="text-white/80">ยอดเยี่ยม คะแนนของคุณถูกบันทึกบนกระดานคะแนน</p>
+            <h3 class="text-lg font-semibold">จบรอบแล้ว</h3>
+            <p class="text-white/80">คะแนนของคุณถูกบันทึกบนกระดานคะแนนเรียบร้อย</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ADMIN -->
-    <section id="view-admin" class="view hidden fade-enter">
+    <!-- HOST -->
+    <section id="view-admin" class="hidden fade-enter">
       <div class="grid lg:grid-cols-3 gap-6">
         <div class="lg:col-span-1 rounded-2xl bg-white/5 border border-white/10 p-6 space-y-5">
           <h2 class="text-xl font-semibold">แผงผู้ดูแล</h2>
@@ -138,58 +143,46 @@
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-sm mb-1">เวลารวมต่อรอบ (วินาที)</label>
-                <input id="roundDurationInput" type="number" min="10" max="3600" value="120"
-                       class="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/10" />
+                <input id="roundDurationInput" type="number" min="30" max="3600" value="180" class="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/10" />
               </div>
               <div>
                 <label class="block text-sm mb-1">จำนวนคำถาม</label>
-                <input id="questionCountInfo" disabled value="0"
-                       class="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white/60" />
+                <input id="questionCountInfo" disabled value="0" class="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white/60" />
               </div>
             </div>
-            <div class="flex gap-2">
-              <button type="button" id="startGameBtn" class="flex-1 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 font-semibold">เริ่มเกม</button>
-              <button type="button" id="endGameBtn" class="px-3 py-2 rounded-lg bg-rose-500/80 hover:bg-rose-600 font-semibold">จบเกม</button>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="startGameBtn" class="py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 font-semibold">เริ่มเกม</button>
+              <button type="button" id="endGameBtn" class="py-2 rounded-lg bg-rose-500/80 hover:bg-rose-600 font-semibold">จบเกม</button>
             </div>
-            <div class="rounded-xl bg-indigo-500/10 border border-indigo-400/30 p-3 text-xs text-white/80">
-              ขณะสถานะ “ว่าง” สามารถเพิ่ม/แก้ไขคำถามได้ เมื่อกด “เริ่มเกม” ผู้เล่นทุกคนจะเริ่มพร้อมกัน
-            </div>
+            <button type="button" id="pushQuestionsBtn" class="w-full py-2 rounded-lg bg-sky-500 hover:bg-sky-600 font-semibold">อัปคำถามขึ้นคลาวด์</button>
+            <p class="text-[12px] text-white/70">ผู้เล่นแต่ละคนจะมีลำดับคำถามเฉพาะของตนเอง (เก็บบนเซิร์ฟเวอร์) และจะขยับข้อหลังจากบันทึกคำตอบแล้วเท่านั้น จึงไม่เกิดการข้ามก่อน/หลัง</p>
           </div>
 
-          <!-- Firebase panel -->
           <div class="rounded-2xl bg-white/10 border border-white/10 p-4 space-y-3">
             <h3 class="font-medium">การเชื่อมต่อ Firebase</h3>
-            <p class="text-xs text-white/70">ฝังค่าเริ่มต้นไว้แล้ว สามารถวาง JSON เพื่อแทนที่ได้</p>
-            <textarea id="fbConfigInput" rows="6" class="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/10 text-xs" placeholder='วาง JSON Firebase config ที่นี่ (ถ้าต้องการแทนที่)'></textarea>
+            <textarea id="fbConfigInput" rows="6" class="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/10 text-xs" placeholder='วาง JSON ของ Firebase (ถ้ามี)'></textarea>
             <label class="flex items-center gap-2 text-xs text-white/70">
               <input id="rememberCfg" type="checkbox" class="accent-emerald-500" checked />
-              จดจำ config นี้ไว้ในเครื่องผู้ดูแล
+              จดจำการตั้งค่านี้ไว้ในอุปกรณ์นี้
             </label>
             <div class="flex gap-2">
               <button type="button" id="connectFirebaseBtn" class="flex-1 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 font-semibold">เชื่อมต่อ</button>
               <button type="button" id="disconnectFirebaseBtn" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">ตัดการเชื่อมต่อ</button>
             </div>
-            <div id="fbError" class="hidden mt-1 text-xs text-rose-200 bg-rose-500/10 border border-rose-400/30 rounded p-2"></div>
-            <div id="fbWarn" class="hidden mt-1 text-xs text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded p-2"></div>
-            <div class="text-sm">สถานะการเชื่อมต่อ: <span id="fbStateLabel" class="text-white/70">กำลังเชื่อมต่อค่าเริ่มต้น…</span></div>
+            <div class="text-sm">สถานะ: <span id="fbStateLabel" class="text-white/70">กำลังใช้ค่าเริ่มต้น…</span></div>
           </div>
 
-          <!-- Player QR -->
           <div class="rounded-xl bg-white/10 border border-white/10 p-4 space-y-3">
             <h3 class="font-medium">QR สำหรับผู้เล่น</h3>
-            <p class="text-xs text-white/70">สแกนเพื่อเข้าโหมดผู้เล่นเท่านั้น (ฝัง config)</p>
-            <div id="qr" class="mt-3 grid place-items-center rounded-xl bg-white p-3 relative">
-              <button type="button" id="qrFullscreenBtn" class="absolute top-2 right-2 px-2 py-1 text-[10px] rounded bg-black/70 text-white hover:bg-black/80">ขยายเต็มจอ</button>
-            </div>
-            <div class="flex gap-2 mt-3">
+            <div id="qr" class="mt-3 grid place-items-center rounded-xl bg-white p-3"></div>
+            <div class="flex gap-2">
               <button type="button" id="copyJoinBtn" class="flex-1 py-2 rounded-lg bg-fuchsia-500 hover:bg-fuchsia-600 font-semibold">คัดลอกลิงก์</button>
-              <button type="button" id="qrShowBigBtn" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">ขยาย QR</button>
+              <button type="button" id="qrShowBigBtn" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">ขยายเต็มจอ</button>
             </div>
             <div class="text-[10px] text-white/60 mt-2 break-all" id="joinUrlText"></div>
           </div>
         </div>
 
-        <!-- Questions Manager -->
         <div class="lg:col-span-2 rounded-2xl bg-white/5 border border-white/10 p-6 space-y-5">
           <div class="flex items-center justify-between">
             <h2 class="text-xl font-semibold">รายการคำถาม</h2>
@@ -201,23 +194,23 @@
     </section>
 
     <!-- SCOREBOARD -->
-    <section id="view-scoreboard" class="view hidden fade-enter">
+    <section id="view-score" class="hidden fade-enter">
       <div class="rounded-2xl bg-black/20 p-6 border border-white/10">
-        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div class="flex items-center justify-between">
           <div>
             <h2 class="text-2xl font-bold tracking-wide">กระดานคะแนนสด</h2>
-            <p class="text-white/70 text-sm">อัปเดตอัตโนมัติจากทุกเครื่องผ่าน Firebase</p>
+            <p class="text-white/70 text-sm">อัปเดตราบรื่น ~2 ครั้ง/วินาที</p>
           </div>
           <div class="flex items-center gap-3">
             <span class="text-sm text-white/70">เกม:</span>
             <span id="scoreboardStatus" class="px-3 py-1 rounded-full text-sm bg-white/10 border border-white/10">ว่าง</span>
             <button type="button" id="refreshBoardBtn" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">รีเฟรช</button>
-            <button type="button" id="clearBoardBtn" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">ลบผู้เล่นเดโม</button>
+            <button type="button" id="clearBoardBtn" class="px-3 py-2 rounded-lg bg-rose-500/80 hover:bg-rose-600 border border-white/10">รีเซ็ตผู้เล่น</button>
+            <span id="resetStatus" class="text-xs text-white/60 hidden">กำลังรีเซ็ต...</span>
           </div>
         </div>
 
         <div id="podium" class="grid md:grid-cols-3 gap-4 mt-6"></div>
-
         <div class="mt-6 rounded-2xl overflow-hidden border border-white/10">
           <div class="grid grid-cols-12 bg-white/5 text-xs uppercase tracking-wider text-white/70">
             <div class="col-span-1 py-3 pl-4">#</div>
@@ -230,7 +223,7 @@
     </section>
   </main>
 
-  <!-- Modal: เพิ่ม/แก้คำถาม -->
+  <!-- Modal: Add/Edit Question -->
   <div id="modalOverlay" class="fixed inset-0 bg-black/60 backdrop-blur hidden items-center justify-center z-50">
     <div class="w-[95%] max-w-2xl rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 border border-white/10 p-6 shadow-2xl">
       <div class="flex items-center justify-between">
@@ -269,180 +262,387 @@
     </div>
   </div>
 
+  <!-- Confirm Reset Modal -->
+  <div id="confirmResetOverlay" class="fixed inset-0 bg-black/60 backdrop-blur hidden items-center justify-center z-50">
+    <div class="w-[92%] max-w-md rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 border border-white/10 p-6 shadow-2xl">
+      <h3 class="text-lg font-semibold">ยืนยันรีเซ็ตผู้เล่นทั้งหมด?</h3>
+      <p class="text-sm text-white/70 mt-2">การกระทำนี้จะลบรายชื่อผู้เล่นทั้งหมดบนกระดานคะแนน และหากมีรอบที่กำลังเล่นอยู่ จะลบคำตอบกับลำดับคำถามของรอบนั้นด้วย</p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button id="cancelResetBtn" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">ยกเลิก</button>
+        <button id="confirmResetBtn" class="px-4 py-2 rounded-lg bg-rose-500/80 hover:bg-rose-600 font-semibold">รีเซ็ตผู้เล่น</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg bg-white/10 border border-white/10 hidden">
     <span id="toastText" class="text-sm"></span>
   </div>
 
   <script>
-    // ================================
-    // Firebase (ฝังค่าเริ่มต้น)
-    // ================================
-    const EMBEDDED_FB_CONFIG = {
+    // ค่าตั้งต้น Firebase (แก้ได้ในแผงผู้ดูแล)
+    const DEFAULT_FB_CONFIG = {
       apiKey: "AIzaSyD4fNh7Uh8Jafn_dbV5wDnR78oTvclWe5E",
       authDomain: "quizzes-game-83181.firebaseapp.com",
       databaseURL: "https://quizzes-game-83181-default-rtdb.firebaseio.com",
       projectId: "quizzes-game-83181",
-      storageBucket: "quizzes-game-83181.firebasestorage.app",
-      messagingSenderId: "1084235978199",
-      appId: "1:1084235978199:web:d163528a7f85350028e792",
+      storageBucket: "quizzes-game-83181.appspot.com",
+      messagingSenderId: "907608828277",
+      appId: "1:907608828277:web:d163528a7f85350028e792",
       measurementId: "G-E0XH1EDCYT"
     };
 
-    // ================================
-    // Utilities
-    // ================================
-    const LS = { QUESTIONS:'quiz_questions', GAME:'quiz_game', PLAYERS:'quiz_players' };
-    const $ = (id) => document.getElementById(id);
-    const esc = (s) => (s??'').toString().replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-    const read = (k, f) => { try { const r=localStorage.getItem(k); return r?JSON.parse(r):f; } catch { return f; } };
-    const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-    const broadcast = (k) => localStorage.setItem(k+'_ping', Date.now().toString());
-    const gid = () => Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+    const $ = (id)=>document.getElementById(id);
+    const esc = (s)=>(s??'').toString().replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
     function toast(msg,ms=1600){ const t=$('toast'), tt=$('toastText'); tt.textContent=msg; t.classList.remove('hidden'); setTimeout(()=>t.classList.add('hidden'),ms); }
+    const gid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 
-    // Strong mobile-friendly tap
-    function addTap(el, handler){
-      let locked=false;
-      const fire=(e)=>{ if(locked) return; locked=true; try{e.preventDefault();}catch{} handler(e); setTimeout(()=>locked=false,200); };
-      if ('onpointerup' in window) el.addEventListener('pointerup', fire, {passive:false});
-      el.addEventListener('click', fire);
-      el.addEventListener('touchend', fire, {passive:false});
-      el.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' ') fire(e); });
-    }
+    // คีย์เก็บในเครื่อง
+    const LS = { QUESTIONS:'rtq_questions', GAME:'rtq_game', SESSION:'rtq_session', PLAYERS:'rtq_players' };
 
-    // ================================
-    // Firebase connect
-    // ================================
-    let FB = { app:null, db:null, enabled:false, ref:null, onValue:null, set:null };
-    const CFG_KEY='quiz_fb_cfg';
-    const saveCfg = (cfg) => localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
-    const loadCfg = () => { try { return JSON.parse(localStorage.getItem(CFG_KEY)||'null'); } catch { return null; } };
+    // การคิดคะแนน
+    const MAX_POINTS = 1000;
+    const PER_Q_TIME = 20;
+    $('perQTimeLabel').textContent = PER_Q_TIME.toString();
 
-    function getFbFromUrl(){
-      try {
-        const p=new URLSearchParams(location.search);
-        const fb=p.get('fb'); if (!fb) return null;
-        try { return JSON.parse(atob(decodeURIComponent(fb))); }
-        catch { try { return JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(fb))))); } catch { return null; } }
-      } catch { return null; }
-    }
-
-    async function connectWithConfig(cfg){
-      try{
-        const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js');
-        const { getDatabase, ref, onValue, set } = await import('https://www.gstatic.com/firebasejs/10.12.4/firebase-database.js');
-        const app = initializeApp(cfg); const db=getDatabase(app);
-        FB = { app, db, enabled:true, ref, onValue, set };
-        $('fbStateLabel') && ($('fbStateLabel').textContent='เชื่อมต่อแล้ว');
-        startRealtimeSync();
-        if (desiredView()==='admin') renderQR();
-      } catch(e){
-        console.error(e);
-        $('fbStateLabel') && ($('fbStateLabel').textContent='เชื่อมต่อไม่สำเร็จ');
-        toast('เชื่อมต่อ Firebase ไม่สำเร็จ');
-      }
-    }
-
-    // ================================
-    // Realtime sync (questions + players + game)
-    // ================================
-    let unsubscribers=[];
-    function startRealtimeSync(){
-      if (!FB.enabled) return;
-      const offQ = FB.onValue(FB.ref(FB.db,'questions'), (snap)=>{
-        const fbQuestions = snap.val();
-        if (!fbQuestions || fbQuestions.length === 0) {
-          // Firebase is empty, use local questions or defaults
-          const localQuestions = read(LS.QUESTIONS, DEFAULT_QUESTIONS);
-          write(LS.QUESTIONS, localQuestions);
-          // Push default questions to Firebase
-          FB.set(FB.ref(FB.db,'questions'), localQuestions).catch(()=>{});
-        } else {
-          write(LS.QUESTIONS, fbQuestions);
-        }
-        renderQuestions();
-      });
-      const offP = FB.onValue(FB.ref(FB.db,'players'), (snap)=>{
-        write(LS.PLAYERS, snap.val()||{});
-        renderScoreboard(); updatePlayerHeader(); if (desiredView()==='player') updatePlayerViewByStatus();
-      });
-      const offG = FB.onValue(FB.ref(FB.db,'game'), (snap)=>{
-        write(LS.GAME, snap.val()||{status:'idle', startedAt:0, round:0, roundDuration:120});
-        updateGameStatusUI(); if (desiredView()==='player') updatePlayerViewByStatus();
-      });
-      unsubscribers.push(offQ, offP, offG);
-      window.addEventListener('storage', pushLocalToRemote);
-    }
-    function pushLocalToRemote(e){
-      if (!FB.enabled || !e) return;
-      try{
-        if (e.key && e.key.startsWith(LS.QUESTIONS)) FB.set(FB.ref(FB.db,'questions'), read(LS.QUESTIONS,[]));
-        if (e.key && e.key.startsWith(LS.PLAYERS)) FB.set(FB.ref(FB.db,'players'), read(LS.PLAYERS,{}));
-        if (e.key && e.key.startsWith(LS.GAME)) FB.set(FB.ref(FB.db,'game'), read(LS.GAME,{}));
-      }catch{}
-    }
-
-    // ================================
-    // Defaults
-    // ================================
-    const DEFAULT_QUESTIONS = [
-      { id: gid(), text:'เมืองหลวงของฝรั่งเศสคือ?', options:['ปารีส','เบอร์ลิน','มาดริด','โรม'], correct:0 },
-      { id: gid(), text:'ดาวเคราะห์สีแดงคือ?', options:['ศุกร์','โลก','อังคาร','พฤหัสบดี'], correct:2 },
-      { id: gid(), text:'12 × 8 เท่ากับเท่าใด?', options:['96','72','108','88'], correct:0 },
-    ];
-    if (!read(LS.QUESTIONS)) write(LS.QUESTIONS, DEFAULT_QUESTIONS);
-    if (!read(LS.GAME)) write(LS.GAME, { status:'idle', startedAt:0, round:0, roundDuration:120 });
-    if (!read(LS.PLAYERS)) write(LS.PLAYERS, {});
-
-    // ================================
-    // Views / Nav
-    // ================================
-    const views = { player:$('view-player'), admin:$('view-admin'), scoreboard:$('view-scoreboard') };
-    document.querySelectorAll('.nav-btn').forEach(b=>{
-      b.addEventListener('click', ()=>{ if ((location.hash||'').toLowerCase()==='#player-only') return; location.hash=b.dataset.nav; });
-    });
+    // นำทาง
+    const views = { player:$('view-player'), admin:$('view-admin'), score:$('view-score') };
+    document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click', ()=>showView(b.dataset.nav)));
     function showView(name){
       Object.values(views).forEach(v=>v.classList.add('hidden'));
       const v=views[name]||views.player;
       v.classList.remove('hidden'); v.classList.add('fade-enter'); setTimeout(()=>v.classList.remove('fade-enter'),30);
-      document.querySelectorAll('.nav-btn').forEach(b=>{ if (b.dataset.nav===name) b.classList.add('bg-white/10'); else b.classList.remove('bg-white/10'); });
-      if (name==='admin'){ renderQuestions(); renderQR(); }
-      if (name==='scoreboard'){ renderScoreboard(); }
+      document.querySelectorAll('.nav-btn').forEach(b=>{ if(b.dataset.nav===name) b.classList.add('bg-white/10'); else b.classList.remove('bg-white/10'); });
+      if (name==='admin') renderQuestions(), renderQR();
+      if (name==='score') renderScoreboard();
     }
-    function desiredView(){ const h=(location.hash||'#player').slice(1).toLowerCase(); return ['player','admin','scoreboard','player-only'].includes(h)?h:'player'; }
-    window.addEventListener('hashchange', ()=>{
-      const hv=desiredView();
-      if (hv==='player-only'){ showView('player'); onlyPlayerModeIfHash(); return; }
-      showView(hv); onlyPlayerModeIfHash();
-    });
 
-    // ================================
-    // Questions Manager (Admin)
-    // ================================
-    const questionListEl=$('questionList');
-    const addQuestionBtn=$('addQuestionBtn');
-    const questionForm=$('questionForm');
-    const modal=$('modalOverlay'); const modalTitle=$('modalTitle');
+    // Firebase
+    let FB = { app:null, db:null, enabled:false, ref:null, onValue:null, set:null, get:null, update:null, runTransaction:null, onDisconnect:null };
+    const CFG_KEY='rtq_fb_cfg';
+    const saveCfg=(cfg)=>localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    const loadCfg=()=>{ try{ return JSON.parse(localStorage.getItem(CFG_KEY)||'null'); }catch{ return null; } };
+    const getFbFromUrl=()=>{ try{ const fb=new URLSearchParams(location.search).get('fb'); if(!fb) return null; return JSON.parse(atob(decodeURIComponent(fb))); }catch{ return null; } };
+
+    async function connectWithConfig(cfg){
+      try{
+        const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js');
+        const { getDatabase, ref, onValue, set, get, update, runTransaction, onDisconnect } =
+          await import('https://www.gstatic.com/firebasejs/10.12.4/firebase-database.js');
+        const app=initializeApp(cfg); const db=getDatabase(app);
+        FB={ app, db, enabled:true, ref, onValue, set, get, update, runTransaction, onDisconnect };
+        $('fbStateLabel') && ($('fbStateLabel').textContent='เชื่อมต่อแล้ว');
+        startRealtime();
+      }catch(e){ console.error(e); $('fbStateLabel') && ($('fbStateLabel').textContent='เชื่อมต่อไม่สำเร็จ'); toast('เชื่อมต่อ Firebase ไม่สำเร็จ'); }
+    }
+
+    // เก็บ/อ่านข้อมูลในเครื่อง
+    const read = (k,f)=>{ try{ const r=localStorage.getItem(k); return r?JSON.parse(r):f; }catch{ return f; } };
+    const write = (k,v)=>localStorage.setItem(k, JSON.stringify(v));
+    function getGame(){ return read(LS.GAME,{ status:'idle', startedAt:0, round:0, roundDuration:180 }); }
+    function setGame(g){ write(LS.GAME,g); if (FB.enabled) FB.set(FB.ref(FB.db,'game'), g).catch(()=>{}); updateGameStatusUI(); }
 
     function getQuestions(){ return read(LS.QUESTIONS,[]); }
-    function setQuestions(qs, push=true){
-      write(LS.QUESTIONS,qs); if (push && FB.enabled){ FB.set(FB.ref(FB.db,'questions'), qs).catch(()=>{}); }
-      renderQuestions(); updateAdminCounts();
+    function setQuestions(qs){ write(LS.QUESTIONS,qs); if (FB.enabled) FB.set(FB.ref(FB.db,'questions'), qs).catch(()=>{}); renderQuestions(); $('questionCountInfo').value=String(qs.length); }
+
+    function updateGameStatusUI(){
+      const g=getGame(); const label=g.status==='active'?'กำลังเล่น':'ว่าง';
+      $('playerGameStatus').textContent=label; $('adminGameStatus').textContent=label; $('scoreboardStatus').textContent=label;
     }
+
+    // ตัวฟังเรียลไทม์
+    let myAnswersUnsub=null, myRoundUnsub=null;
+    function startRealtime(){
+      if (!FB.enabled) return;
+      // Questions
+      FB.onValue(FB.ref(FB.db,'questions'), snap=>{
+        write(LS.QUESTIONS, snap.val()||[]);
+        renderQuestions();
+        $('questionCountInfo').value=String((getQuestions()||[]).length);
+        updatePlayerFlow();
+      });
+      // Players (สำหรับกระดานคะแนน)
+      FB.onValue(FB.ref(FB.db,'players'), snap=>{
+        write(LS.PLAYERS, snap.val()||{});
+        if (!renderScheduled) scheduleScoreboard();
+      });
+      // Game
+      FB.onValue(FB.ref(FB.db,'game'), snap=>{
+        write(LS.GAME, snap.val()||{ status:'idle', startedAt:0, round:0, roundDuration:180 });
+        updateGameStatusUI(); updateRoundTimer();
+        resubscribeMyRound(); updatePlayerFlow();
+      });
+      resubscribeMyRound();
+    }
+
+    // สร้างลำดับคำถามต่อผู้เล่นบนเซิร์ฟเวอร์: playerRounds/{round}/{playerId} => { order:[], idx:number }
+    async function ensurePlayerOrder(round, playerId){
+      if (!FB.enabled || !round || !playerId) return;
+      const path = `playerRounds/${round}/${playerId}`;
+      await FB.runTransaction(FB.ref(FB.db,path), (current)=>{
+        if (current && Array.isArray(current.order) && typeof current.idx==='number') return current;
+        const qs=getQuestions()||[];
+        const order=qs.map(q=>q.id);
+        for (let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+        return { order, idx:0 };
+      });
+    }
+
+    // สมัครรับสถานะรอบของฉัน + คำตอบของฉัน
+    function getSession(){ try{ return JSON.parse(sessionStorage.getItem(LS.SESSION)||'null'); }catch{ return null; } }
+    function setSession(s){ sessionStorage.setItem(LS.SESSION, JSON.stringify(s)); }
+    let myRoundState={ order:[], idx:0 }, myAnswers={};
+    function resubscribeMyRound(){
+      if (!FB.enabled) return;
+      const s=getSession(); const g=getGame();
+      if (!s || !g.round) return;
+      const rPath = `playerRounds/${g.round}/${s.id}`;
+      FB.onValue(FB.ref(FB.db,rPath), snap=>{
+        myRoundState = snap.val() || { order:[], idx:0 };
+        updatePlayerFlow();
+      });
+      const aPath = `answers/${g.round}/${s.id}`;
+      FB.onValue(FB.ref(FB.db,aPath), snap=>{
+        myAnswers = snap.val() || {};
+        updatePlayerFlow();
+      });
+    }
+
+    // UI ผู้เล่น
+    const waiting=$('waiting'), qCard=$('questionCard'), doneBox=$('playerDone');
+    const qIndexEl=$('qIndex'), qTotalEl=$('qTotal'), qTextEl=$('qText'), optionsWrap=$('optionsWrap'), feedback=$('answerFeedback'), nextBtn=$('nextBtn'), speedEl=$('speedHint');
+    let speedRAF=null, currentQStart=0, lockAnswer=false;
+
+    $('syncBtn').addEventListener('click', async ()=>{
+      $('syncHint').classList.remove('hidden');
+      setTimeout(()=>$('syncHint').classList.add('hidden'),700);
+      updatePlayerFlow(true);
+    });
+
+    function mmss(sec){ sec=Math.max(0,Math.floor(sec)); const m=String(Math.floor(sec/60)).padStart(2,'0'); const s=String(sec%60).padStart(2,'0'); return `${m}:${s}`; }
+    let roundTimer=null;
+    function updateRoundTimer(){
+      const g=getGame(); const now=Date.now(); const total=g.roundDuration||180;
+      let left = g.status==='active' ? Math.max(0, total - (now-(g.startedAt||now))/1000 ) : total;
+      $('roundTimeText').textContent=mmss(left);
+      $('roundTimeBar').style.width = (g.status==='active' ? Math.max(0,Math.min(100, ((total-left)/total)*100)) : 0) + '%';
+      if (g.status==='active' && left<=0){ setGame({ ...g, status:'idle' }); }
+      if (roundTimer) clearTimeout(roundTimer);
+      roundTimer=setTimeout(updateRoundTimer,250);
+    }
+
+    function startSpeed(){
+      stopSpeed();
+      const tick=()=>{
+        const elapsed=(Date.now()-currentQStart)/1000;
+        const factor=Math.max(0,1 - (elapsed/PER_Q_TIME));
+        speedEl.textContent = String(Math.round(MAX_POINTS*factor));
+        speedRAF=requestAnimationFrame(tick);
+      };
+      speedRAF=requestAnimationFrame(tick);
+    }
+    function stopSpeed(){ if (speedRAF) cancelAnimationFrame(speedRAF); speedRAF=null; }
+
+    async function updatePlayerFlow(){
+      const s=getSession(); const g=getGame(); const qs=getQuestions();
+      if (!s){ waiting.classList.remove('hidden'); qCard.classList.add('hidden'); doneBox.classList.add('hidden'); return; }
+      if (!g || g.status!=='active'){ waiting.classList.remove('hidden'); qCard.classList.add('hidden'); doneBox.classList.add('hidden'); return; }
+      if (!qs || !qs.length){ waiting.classList.remove('hidden'); qCard.classList.add('hidden'); doneBox.classList.add('hidden'); return; }
+
+      await ensurePlayerOrder(g.round, s.id);
+
+      const order = (myRoundState && Array.isArray(myRoundState.order)) ? myRoundState.order : [];
+      const idx = (myRoundState && typeof myRoundState.idx==='number') ? myRoundState.idx : 0;
+      const total = order.length || qs.length;
+      if (!order.length){ waiting.classList.remove('hidden'); qCard.classList.add('hidden'); doneBox.classList.add('hidden'); return; }
+
+      let curIdx = idx;
+      while (curIdx < order.length && myAnswers && myAnswers[ order[curIdx] ] != null) curIdx++;
+
+      if (curIdx >= order.length){
+        waiting.classList.add('hidden'); qCard.classList.add('hidden'); doneBox.classList.remove('hidden'); stopSpeed(); return;
+      }
+
+      if (curIdx !== idx && FB.enabled){
+        try{
+          await FB.runTransaction(FB.ref(FB.db, `playerRounds/${g.round}/${s.id}/idx`), current => {
+            if (typeof current!=='number') return curIdx;
+            return current < curIdx ? curIdx : current;
+          });
+        }catch{}
+      }
+
+      const qid = order[curIdx];
+      const curQ = qs.find(x=>x.id===qid);
+      if (!curQ){ waiting.classList.remove('hidden'); qCard.classList.add('hidden'); doneBox.classList.add('hidden'); return; }
+
+      renderQuestion(curIdx, total, curQ, s, g);
+    }
+
+    function renderQuestion(idx, total, q, s, g){
+      waiting.classList.add('hidden'); doneBox.classList.add('hidden'); qCard.classList.remove('hidden');
+      feedback.classList.add('hidden'); feedback.innerHTML='';
+      qIndexEl.textContent=String(idx+1); qTotalEl.textContent=String(total); qTextEl.textContent=q.text;
+      optionsWrap.innerHTML='';
+      nextBtn.disabled = true;
+      lockAnswer = false;
+
+      const letters=['A','B','C','D'];
+      q.options.forEach((opt,i)=>{
+        const btn=document.createElement('button'); btn.type='button';
+        btn.className='w-full min-h-[56px] px-5 py-4 rounded-2xl bg-white/10 hover:bg-white/15 active:bg-white/20 border border-white/10 text-left transition';
+        btn.innerHTML = `<div class="flex items-start gap-4">
+          <div class="h-8 w-8 grid place-items-center rounded-xl bg-white/10 border border-white/10 text-white/80">${letters[i]}</div>
+          <div class="leading-snug">${esc(opt)}</div>
+        </div>`;
+        btn.addEventListener('click', ()=>submitAnswerOnce(q, i, s, g));
+        optionsWrap.appendChild(btn);
+      });
+
+      currentQStart = Date.now();
+      startSpeed();
+    }
+
+    async function submitAnswerOnce(q, choiceIdx, s, g){
+      if (lockAnswer) return;
+      lockAnswer = true;
+      Array.from(optionsWrap.children).forEach(c=>{ c.setAttribute('disabled','disabled'); c.classList.add('opacity-70','cursor-not-allowed'); });
+      stopSpeed();
+
+      const startedAt = currentQStart || Date.now();
+      const elapsed = Math.max(0,(Date.now()-startedAt)/1000);
+      const factor = Math.max(0, 1 - (elapsed/PER_Q_TIME));
+      const basePoints = Math.round(MAX_POINTS*factor);
+      const points = (choiceIdx===q.correct) ? basePoints : 0;
+
+      // แสดงผลทันทีก่อนบันทึกข้อมูล
+      showFeedback(choiceIdx===q.correct, points, q.correct);
+      nextBtn.disabled = false;
+
+      // บันทึกข้อมูลในพื้นหลัง
+      const ansPath = `answers/${g.round}/${s.id}/${q.id}`;
+      try{
+        if (FB.enabled){
+          // ใช้ Promise.all เพื่อทำงานพร้อมกัน
+          const promises = [
+            FB.runTransaction(FB.ref(FB.db, ansPath), current => {
+              if (current !== null) return current; // มีคำตอบจากอีกเครื่องแล้ว
+              return points;
+            }),
+            FB.runTransaction(FB.ref(FB.db, `playerRounds/${g.round}/${s.id}`), current=>{
+              if (!current || !Array.isArray(current.order)) return current;
+              const curIdx = current.idx||0;
+              const qidAtIdx = current.order[curIdx];
+              if (qidAtIdx===q.id){
+                let nextIdx = curIdx + 1;
+                while (nextIdx < current.order.length && myAnswers && myAnswers[current.order[nextIdx]] != null) nextIdx++;
+                return { ...current, idx: nextIdx };
+              }
+              return current;
+            })
+          ];
+          
+          await Promise.all(promises);
+          
+          // รวมคะแนนของผู้เล่นจากคำตอบทั้งหมด
+          try{
+            const snap = await FB.get(FB.ref(FB.db, `answers/${g.round}/${s.id}`));
+            const all = snap.val()||{};
+            let sum=0, cnt=0; Object.values(all).forEach(v=>{ if (typeof v==='number'){ sum+=v; cnt++; } });
+            await FB.update(FB.ref(FB.db, `players/${s.id}`), { id:s.id, name:s.name, score:sum, answeredCount:cnt, updatedAt:Date.now() });
+          }catch{}
+        }
+      }catch(e){}
+    }
+
+    $('nextBtn').addEventListener('click', ()=>{
+      nextBtn.disabled = true;
+      updatePlayerFlow();
+    });
+
+    function showFeedback(correct, points, correctIdx){
+      feedback.classList.remove('hidden');
+      feedback.className='rounded-xl border p-4 ' + (correct?'border-emerald-400/50 bg-emerald-400/10':'border-rose-400/50 bg-rose-400/10');
+      feedback.innerHTML=`
+        <div class="flex items-start gap-3">
+          <div class="h-8 w-8 grid place-items-center rounded-lg ${correct?'bg-emerald-500/30':'bg-rose-500/30'}">
+            <svg width="18" height="18" viewBox="0 0 24 24">
+              ${correct?'<path fill="currentColor" d="M9 16.17 4.83 12 3.41 13.41 9 19l12-12-1.41-1.41z"/>':'<path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>'}
+            </svg>
+          </div>
+          <div>
+            <p class="font-semibold">${correct?'ถูกต้อง!':'ไม่ถูกต้อง'}</p>
+            <p class="text-sm text-white/80 mt-1">+${points} คะแนน</p>
+            ${!correct?`<p class="text-sm text-white/70 mt-1">คำตอบที่ถูกต้อง: ${['A','B','C','D'][correctIdx]}</p>`:''}
+          </div>
+        </div>`;
+    }
+
+    // เข้าร่วม / ออกจากเกม
+    $('joinForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const name = ($('playerName').value||'').toString().trim();
+      if (!name){ toast('กรุณาใส่ชื่อ'); return; }
+      const id = gid();
+      setSession({ id, name });
+      $('playerName').value='';
+      $('joinForm').classList.add('hidden'); $('playerInfo').classList.remove('hidden');
+      $('displayName').textContent=name; $('displayId').textContent=id;
+
+      if (FB.enabled){
+        try{
+          await FB.set(FB.ref(FB.db, `players/${id}`), { id, name, score:0, answeredCount:0, updatedAt:Date.now(), online:true });
+          // presence
+          const connRef = FB.ref(FB.db, `.info/connected`);
+          FB.onValue(connRef, (snap)=>{
+            if (snap.val() === false) return;
+            const myRef=FB.ref(FB.db, `players/${id}/online`);
+            const disc=FB.onDisconnect(myRef);
+            disc.set(false).catch(()=>{});
+            FB.set(myRef,true).catch(()=>{});
+          });
+        }catch{}
+      }
+      resubscribeMyRound();
+      updatePlayerFlow();
+    });
+
+    $('leaveBtn').addEventListener('click', async ()=>{
+      const s=getSession(); if (!s) return;
+      if (FB.enabled){ try{ await FB.update(FB.ref(FB.db, `players/${s.id}`), { online:false }); }catch{} }
+      sessionStorage.removeItem(LS.SESSION);
+      $('joinForm').classList.remove('hidden'); $('playerInfo').classList.add('hidden');
+      updatePlayerFlow();
+    });
+
+    $('resetMeBtn').addEventListener('click', async ()=>{
+      const s=getSession(); const g=getGame(); if (!s || !g.round) return;
+      if (FB.enabled){
+        try{
+          await FB.set(FB.ref(FB.db, `answers/${g.round}/${s.id}`), null);
+          await FB.set(FB.ref(FB.db, `playerRounds/${g.round}/${s.id}/idx`), 0);
+          await FB.update(FB.ref(FB.db, `players/${s.id}`), { score:0, answeredCount:0, updatedAt:Date.now() });
+        }catch{}
+      }
+      updatePlayerFlow();
+      toast('รีเซ็ตความคืบหน้าแล้ว');
+    });
+
+    // จัดการคำถาม (ผู้ดูแล)
+    const questionListEl=$('questionList');
+    const addQuestionBtn=$('addQuestionBtn');
+    const modal=$('modalOverlay'); const modalTitle=$('modalTitle'); const form=$('questionForm');
     function renderQuestions(){
       const qs=getQuestions();
       questionListEl.innerHTML='';
-      if (qs.length===0){
-        const empty=document.createElement('div');
-        empty.className='rounded-xl bg-white/5 border border-white/10 p-6';
-        empty.innerHTML='<p class="text-white/80">ยังไม่มีคำถาม กด “เพิ่มคำถาม” เพื่อสร้าง</p>';
-        questionListEl.appendChild(empty); return;
+      if (!qs.length){
+        const d=document.createElement('div'); d.className='rounded-xl bg-white/5 border border-white/10 p-6';
+        d.innerHTML='<p class="text-white/80">ยังไม่มีคำถาม คลิก "เพิ่มคำถาม" เพื่อสร้าง</p>';
+        questionListEl.appendChild(d); return;
       }
       const letters=['A','B','C','D'];
       qs.forEach((q,idx)=>{
-        const card=document.createElement('div');
-        card.className='rounded-xl bg-white/5 border border-white/10 p-5';
+        const card=document.createElement('div'); card.className='rounded-xl bg-white/5 border border-white/10 p-5';
         card.innerHTML=`
           <div class="flex items-start justify-between gap-4">
             <div class="space-y-3">
@@ -458,26 +658,34 @@
             </div>
             <div class="flex flex-col gap-2">
               <button type="button" data-edit="${q.id}" class="px-3 py-2 rounded-lg bg-sky-500 hover:bg-sky-600 text-sm font-semibold">แก้ไข</button>
-              <button type="button" data-delete="${q.id}" class="px-3 py-2 rounded-lg bg-rose-500/80 hover:bg-rose-600 text-sm font-semibold">ลบ</button>
+              <button type="button" data-del="${q.id}" class="px-3 py-2 rounded-lg bg-rose-500/80 hover:bg-rose-600 text-sm font-semibold">ลบ</button>
             </div>
           </div>`;
         questionListEl.appendChild(card);
       });
     }
-    function updateAdminCounts(){ const qs=getQuestions(); const el=$('questionCountInfo'); if (el) el.value=String(qs.length); }
-    addQuestionBtn.addEventListener('click',()=>openModalFor(null));
-    questionListEl.addEventListener('click',(e)=>{
-      const edit=e.target.closest('[data-edit]'); if (edit) openModalFor(edit.dataset.edit);
-      const del=e.target.closest('[data-delete]'); if (del){
-        const id=del.dataset.delete; const next=getQuestions().filter(x=>x.id!==id); setQuestions(next); toast('ลบคำถามแล้ว');
+    const DEFAULT_QUESTIONS = [
+      { id: gid(), text:'เมืองหลวงของฝรั่งเศสคือ?', options:['ปารีส','เบอร์ลิน','มาดริด','โรม'], correct:0 },
+      { id: gid(), text:'ดาวเคราะห์สีแดงคือ?', options:['ศุกร์','โลก','อังคาร','พฤหัสบดี'], correct:2 },
+      { id: gid(), text:'12 × 8 เท่ากับเท่าใด?', options:['96','72','108','88'], correct:0 },
+    ];
+    if (!read(LS.QUESTIONS)) setQuestions(DEFAULT_QUESTIONS);
+    renderQuestions();
+    $('questionCountInfo').value=String(getQuestions().length);
+
+    addQuestionBtn.addEventListener('click', ()=>openModal());
+    questionListEl.addEventListener('click', (e)=>{
+      const edit=e.target.closest('[data-edit]'); const del=e.target.closest('[data-del]');
+      if (edit){ const id=edit.dataset.edit; openModal(id); }
+      if (del){
+        const id=del.dataset.del;
+        const next=getQuestions().filter(x=>x.id!==id);
+        setQuestions(next); toast('ลบคำถามแล้ว');
       }
     });
-
-    function openModalFor(id=null){
-      const g=getGame();
-      if (g.status==='active'){ toast('แก้ไขได้เฉพาะตอนสถานะ “ว่าง”'); return; }
-      modalTitle.textContent=id?'แก้ไขคำถาม':'เพิ่มคำถาม';
-      questionForm.reset(); $('questionId').value=id||'';
+    function openModal(id=null){
+      form.reset(); $('questionId').value=id||'';
+      modalTitle.textContent = id ? 'แก้ไขคำถาม' : 'เพิ่มคำถาม';
       if (id){
         const q=getQuestions().find(x=>x.id===id);
         $('qInput').value=q.text; $('o1').value=q.options[0]; $('o2').value=q.options[1]; $('o3').value=q.options[2]; $('o4').value=q.options[3];
@@ -488,275 +696,112 @@
     $('closeModalBtn').addEventListener('click',()=>modal.classList.add('hidden'));
     $('cancelModalBtn').addEventListener('click',()=>modal.classList.add('hidden'));
     modal.addEventListener('click',(e)=>{ if (e.target===modal) modal.classList.add('hidden'); });
-    questionForm.addEventListener('submit',(e)=>{
+    form.addEventListener('submit',(e)=>{
       e.preventDefault();
       const id=$('questionId').value || gid();
       const text=$('qInput').value.trim();
       const opts=['o1','o2','o3','o4'].map(i=>$(i).value.trim());
       const correct=parseInt($('correct').value,10);
-      if (!text || opts.some(o=>!o)){ toast('กรุณากรอกให้ครบทุกช่อง'); return; }
-      const qs=getQuestions(); const idx=qs.findIndex(q=>q.id===id);
-      const item={ id, text, options:opts, correct };
+      if (!text || opts.some(o=>!o)) { toast('กรุณากรอกให้ครบถ้วน'); return; }
+      const qs=getQuestions(); const idx=qs.findIndex(q=>q.id===id); const item={ id, text, options:opts, correct };
       if (idx>=0) qs[idx]=item; else qs.push(item);
-      setQuestions(qs);
-      toast(idx>=0?'อัปเดตคำถามแล้ว':'เพิ่มคำถามแล้ว');
-      modal.classList.add('hidden');
+      setQuestions(qs); toast(idx>=0?'อัปเดตแล้ว':'เพิ่มคำถามแล้ว'); modal.classList.add('hidden');
     });
 
-    // ================================
-    // Game controls (Admin)
-    // ================================
-    const adminGameStatusEl=$('adminGameStatus');
-    function getGame(){ return read(LS.GAME,{ status:'idle', startedAt:0, round:0, roundDuration:120 }); }
-    function setGame(g, push=true){
-      write(LS.GAME,g); if (push && FB.enabled){ FB.set(FB.ref(FB.db,'game'), g).catch(()=>{}); }
-      updateGameStatusUI();
-    }
-    function updateGameStatusUI(){
-      const g=getGame();
-      const label=g.status==='active'?'กำลังเล่น':'ว่าง';
-      adminGameStatusEl.textContent=label; adminGameStatusEl.className='font-medium ' + (g.status==='active'?'text-emerald-300':'text-white/70');
-      $('playerGameStatus').textContent=label; $('scoreboardStatus').textContent=label;
-    }
-
+    // ควบคุมเกม
     $('startGameBtn').addEventListener('click', async ()=>{
-      const qs=getQuestions();
-      if (qs.length===0){ toast('โปรดเพิ่มอย่างน้อย 1 คำถาม'); return; }
-      const secs=Math.max(10,Math.min(3600,parseInt(($('roundDurationInput').value||'120'),10)));
-      // เริ่มรอบใหม่: เคลียร์ความคืบหน้าผู้เล่น แต่คงชื่อไว้
-      const players=read(LS.PLAYERS,{});
-      Object.values(players).forEach(p=>{ p.score=0; p.answers={}; p.answeredCount=0; });
-      write(LS.PLAYERS, players);
-      if (FB.enabled){ try { await FB.set(FB.ref(FB.db,'players'), players); } catch(e){} }
-      const ng = { status:'active', startedAt:Date.now(), round:getGame().round+1, roundDuration:secs };
-      setGame(ng, true);
-      toast('เริ่มเกมแล้ว! ผู้เล่นทุกคนเริ่มพร้อมกัน');
+      const qs=getQuestions(); if (!qs.length){ toast('โปรดเพิ่มคำถามอย่างน้อย 1 ข้อ'); return; }
+      const secs=Math.max(30,Math.min(3600,parseInt(($('roundDurationInput').value||'180'),10)));
+      if (FB.enabled){ try{ await FB.set(FB.ref(FB.db,'questions'), qs); }catch{} }
+      const g=getGame(); setGame({ status:'active', startedAt:Date.now(), round:(g.round||0)+1, roundDuration:secs });
+      toast('เริ่มเกมแล้ว');
+    });
+    $('endGameBtn').addEventListener('click', ()=>{ const g=getGame(); setGame({ ...g, status:'idle' }); toast('จบเกมแล้ว'); });
+    $('pushQuestionsBtn').addEventListener('click', async ()=>{
+      const qs=getQuestions(); if (!qs.length){ toast('ยังไม่มีคำถาม'); return; }
+      if (!FB.enabled){ toast('โปรดเชื่อมต่อ Firebase ก่อน'); return; }
+      try{ await FB.set(FB.ref(FB.db,'questions'), qs); toast('อัปโหลดคำถามขึ้นคลาวด์แล้ว'); }catch{ toast('อัปโหลดไม่สำเร็จ'); }
     });
 
-    $('endGameBtn').addEventListener('click', async ()=>{
-      const g=getGame(); const ng={ ...g, status:'idle' };
-      setGame(ng, true); toast('จบเกมแล้ว');
-    });
+    // กระดานคะแนน
+    const podiumEl=$('podium'), scoreRowsEl=$('scoreRows');
+    $('refreshBoardBtn').addEventListener('click', ()=>renderScoreboard(true));
+    const clearBtnEl = document.getElementById('clearBoardBtn');
+    const confirmOverlay = document.getElementById('confirmResetOverlay');
+    const cancelResetBtn = document.getElementById('cancelResetBtn');
+    const confirmResetBtn = document.getElementById('confirmResetBtn');
+    const resetStatus = document.getElementById('resetStatus');
 
-    // ================================
-    // Player join + synced names
-    // ================================
-    const SESSION_KEY='quiz_session';
-    function getSession(){ try { return JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null'); } catch { return null; } }
-    function setSession(s){ sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
-
-    $('joinForm').addEventListener('submit', async (e)=>{
-      e.preventDefault();
-      const name=$('playerName').value.trim();
-      if (!name){ toast('กรุณาใส่ชื่อ'); return; }
-      await joinPlayer(name);
-      $('playerName').value=''; toast('บันทึกชื่อแล้ว — เห็นบนกระดานคะแนนทันที');
-    });
-
-    async function joinPlayer(name){
-      const id=gid();
-      const players=read(LS.PLAYERS,{});
-      players[id]={ id, name, score:0, answers:{}, answeredCount:0, createdAt:Date.now() };
-      write(LS.PLAYERS, players); if (FB.enabled){ try{ await FB.set(FB.ref(FB.db,'players'), players); }catch{} }
-      setSession({ id, name, roundJoined: getGame().round });
-      updatePlayerHeader(); renderScoreboard(); updatePlayerViewByStatus();
-    }
-
-    function updatePlayerHeader(){
-      const s=getSession();
-      if (s){
-        $('joinForm').classList.add('hidden'); $('playerInfo').classList.remove('hidden');
-        $('displayName').textContent=s.name; $('displayId').textContent=s.id;
-      } else {
-        $('joinForm').classList.remove('hidden'); $('playerInfo').classList.add('hidden');
-      }
-    }
-
-    $('leaveBtn').addEventListener('click', async ()=>{
-      const s=getSession(); if(!s) return;
-      const players=read(LS.PLAYERS,{});
-      delete players[s.id];
-      write(LS.PLAYERS, players); if (FB.enabled){ try{ await FB.set(FB.ref(FB.db,'players'), players); }catch{} }
-      sessionStorage.removeItem(SESSION_KEY);
-      updatePlayerHeader(); renderScoreboard(); updatePlayerViewByStatus(); toast('ออกจากเกมแล้ว');
-    });
-
-    $('resetProgressBtn').addEventListener('click', async ()=>{
-      const s=getSession(); if(!s) return;
-      const players=read(LS.PLAYERS,{});
-      if (!players[s.id]) return;
-      players[s.id].score=0; players[s.id].answers={}; players[s.id].answeredCount=0;
-      write(LS.PLAYERS, players); if (FB.enabled){ try{ await FB.set(FB.ref(FB.db,'players'), players); }catch{} }
-      toast('รีเซ็ตความคืบหน้าแล้ว');
-    });
-
-    // ================================
-    // Player play flow (randomized per player, start together)
-    // ================================
-    const waitingForStart=$('waitingForStart');
-    const questionCard=$('questionCard');
-    const playerDone=$('playerDone');
-    const qIndexEl=$('qIndex'); const qTotalEl=$('qTotal'); const qTextEl=$('qText');
-    const optionsWrap=$('optionsWrap'); const answerFeedback=$('answerFeedback');
-    const nextQuestionBtn=$('nextQuestionBtn');
-    const roundTimeText=$('roundTimeText'); const roundTimeBar=$('roundTimeBar');
-
-    let currentOrder=[]; let currentIdx=0; let currentQ=null;
-    let roundTimer=null;
-
-    function randomizeOrder(qs){
-      const arr=qs.map(q=>q.id);
-      for (let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
-      return arr;
-    }
-
-    function updatePlayerViewByStatus(){
-      const s=getSession(); const g=getGame(); const qs=getQuestions(); const players=read(LS.PLAYERS,{});
-      updateRoundTimerUI();
-      if (!s || !players[s.id]){
-        waitingForStart.classList.remove('hidden'); questionCard.classList.add('hidden'); playerDone.classList.add('hidden'); return;
-      }
-      if (g.status!=='active'){
-        waitingForStart.classList.remove('hidden'); questionCard.classList.add('hidden'); playerDone.classList.add('hidden'); return;
-      }
-      if (qs.length===0){
-        waitingForStart.classList.remove('hidden'); questionCard.classList.add('hidden'); playerDone.classList.add('hidden'); return;
-      }
-
-      // เมื่อเริ่มรอบใหม่ รีเซ็ตการสุ่มของผู้เล่นคนนั้น
-      if (s.roundJoined !== g.round){
-        setSession({ ...s, roundJoined: g.round });
-        currentOrder = [];
-        currentIdx = 0;
-      }
-      if (!currentOrder.length) currentOrder = randomizeOrder(qs);
-
-      const me = players[s.id];
-      const answeredIds = Object.keys(me.answers||{});
-      const nextIdx=currentOrder.findIndex(qid=>!answeredIds.includes(qid));
-      if (nextIdx===-1){
-        waitingForStart.classList.add('hidden'); questionCard.classList.add('hidden'); playerDone.classList.remove('hidden'); return;
-      }
-      currentIdx=nextIdx;
-      const qid=currentOrder[currentIdx];
-      currentQ=qs.find(x=>x.id===qid);
-      renderCurrentQuestion(qs.length, currentIdx, currentQ);
-    }
-
-    function msToMMSS(ms){
-      const sec=Math.max(0,Math.floor(ms/1000));
-      const m=Math.floor(sec/60).toString().padStart(2,'0');
-      const s=(sec%60).toString().padStart(2,'0');
-      return `${m}:${s}`;
-    }
-
-    function updateRoundTimerUI(){
-      const g=getGame();
-      const now=Date.now();
-      const total=g.roundDuration||120;
-      let left=0;
-      if (g.status==='active'){
-        const elapsed=(now - (g.startedAt||now))/1000;
-        left=Math.max(0, total - elapsed);
-      } else {
-        left=total;
-      }
-      roundTimeText.textContent = msToMMSS(left*1000);
-      const pct = g.status==='active' ? Math.max(0, Math.min(100, ((total-left)/total)*100)) : 0;
-      roundTimeBar.style.width = pct + '%';
-
-      if (g.status==='active' && left<=0){
-        setGame({ ...g, status:'idle' });
-        waitingForStart.classList.add('hidden'); questionCard.classList.add('hidden'); playerDone.classList.remove('hidden');
-      }
-      if (roundTimer) clearTimeout(roundTimer);
-      roundTimer=setTimeout(updateRoundTimerUI, 250);
-    }
-
-    function renderCurrentQuestion(total, idx, q){
-      waitingForStart.classList.add('hidden'); playerDone.classList.add('hidden'); questionCard.classList.remove('hidden');
-      answerFeedback.classList.add('hidden');
-      qTotalEl.textContent=total; qIndexEl.textContent=idx+1; qTextEl.textContent=q.text;
-      optionsWrap.innerHTML='';
-      const letters=['A','B','C','D'];
-      q.options.forEach((opt,i)=>{
-        const btn=document.createElement('button'); btn.type='button';
-        btn.className='w-full min-h-[56px] px-5 py-4 rounded-2xl bg-white/10 hover:bg-white/15 active:bg-white/20 border border-white/10 text-left transition';
-        btn.setAttribute('aria-label','เลือก '+letters[i]);
-        btn.innerHTML=`
-          <div class="flex items-start gap-4">
-            <div class="h-8 w-8 grid place-items-center rounded-xl bg-white/10 border border-white/10 text-white/80">${letters[i]}</div>
-            <div class="leading-snug">${esc(opt)}</div>
-          </div>`;
-        addTap(btn, ()=>submitAnswer(i));
-        optionsWrap.appendChild(btn);
+    if (clearBtnEl) {
+      clearBtnEl.addEventListener('click', ()=>{
+        if (!confirmOverlay) return;
+        confirmOverlay.classList.remove('hidden');
+        confirmOverlay.classList.add('flex');
       });
-
-      function submitAnswer(choiceIdx){
-        const s=getSession(); if (!s) return;
-        const players=read(LS.PLAYERS,{});
-        const me=players[s.id]; if (!me) return;
-
-        const correct = choiceIdx===q.correct;
-        const points = correct ? 1000 : 0; // สูงสุดต่อข้อ 1000 ตามโจทย์ก่อนหน้า (ปรับได้ภายหลัง)
-
-        me.answers = me.answers || {};
-        me.answers[q.id]=points;
-        me.answeredCount=Object.keys(me.answers).length;
-        me.score=Object.values(me.answers).reduce((a,b)=>a+b,0);
-
-        players[s.id]=me;
-        write(LS.PLAYERS,players); broadcast(LS.PLAYERS);
-        if (FB.enabled){ try{ FB.set(FB.ref(FB.db,'players'), players); }catch{} }
-
-        showFeedback(correct, points, q.correct);
-      }
     }
-
-    nextQuestionBtn.addEventListener('click', ()=>{
-      const s=getSession(); if (!s) return;
-      const players=read(LS.PLAYERS,{}); const me=players[s.id]; if (!me) return;
-      const qs=getQuestions(); const answeredIds=Object.keys(me.answers||{});
-      const nextIdx=currentOrder.findIndex(qid=>!answeredIds.includes(qid));
-      if (nextIdx===-1){ questionCard.classList.add('hidden'); playerDone.classList.remove('hidden'); return; }
-      currentIdx=nextIdx; const qid=currentOrder[currentIdx]; currentQ=qs.find(x=>x.id===qid);
-      renderCurrentQuestion(qs.length, currentIdx, currentQ);
-    });
-
-    function showFeedback(correct, points, correctIdx){
-      answerFeedback.classList.remove('hidden');
-      answerFeedback.className='rounded-xl border p-4 ' + (correct?'border-emerald-400/50 bg-emerald-400/10':'border-rose-400/50 bg-rose-400/10');
-      answerFeedback.innerHTML=`
-        <div class="flex items-start gap-3">
-          <div class="h-8 w-8 grid place-items-center rounded-lg ${correct?'bg-emerald-500/30':'bg-rose-500/30'}">
-            <svg width="18" height="18" viewBox="0 0 24 24">
-              ${correct ? '<path fill="currentColor" d="M9 16.17 4.83 12 3.41 13.41 9 19l12-12-1.41-1.41z"/>' : '<path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>'}
-            </svg>
-          </div>
-          <div>
-            <p class="font-semibold">${correct?'ถูกต้อง!':'ไม่ถูกต้อง'}</p>
-            <p class="text-sm text-white/80 mt-1">+${points} คะแนน</p>
-            ${!correct?`<p class="text-sm text-white/70 mt-1">คำตอบที่ถูกต้อง: ${['A','B','C','D'][correctIdx]}</p>`:''}
-          </div>
-        </div>`;
+    if (cancelResetBtn) {
+      cancelResetBtn.addEventListener('click', ()=>{
+        confirmOverlay.classList.add('hidden');
+        confirmOverlay.classList.remove('flex');
+      });
     }
+    if (confirmResetBtn) {
+      confirmResetBtn.addEventListener('click', async ()=>{
+        if (!confirmOverlay) return;
+        // แสดงสถานะกำลังรีเซ็ต
+        resetStatus && resetStatus.classList.remove('hidden');
+        confirmResetBtn.disabled = true;
+        cancelResetBtn.disabled = true;
 
-    // ================================
-    // Scoreboard
-    // ================================
-    const podiumEl=$('podium'); const scoreRowsEl=$('scoreRows');
-    $('refreshBoardBtn').addEventListener('click', renderScoreboard);
-    $('clearBoardBtn').addEventListener('click', async ()=>{
-      write(LS.PLAYERS,{}); if (FB.enabled){ try{ await FB.set(FB.ref(FB.db,'players'), {}); }catch{} }
-      renderScoreboard(); toast('ลบผู้เล่นเดโมแล้ว');
-    });
+        const g = getGame();
+        let cloudOK = false;
+        try {
+          if (FB.enabled) {
+            // ลบผู้เล่นทั้งก้อน (ลบโหนด)
+            await FB.set(FB.ref(FB.db,'players'), null);
+            // ลบคำตอบและลำดับของรอบปัจจุบัน เพื่อกันข้อมูลเด้งกลับ
+            if (g && g.round) {
+              await FB.set(FB.ref(FB.db, `answers/${g.round}`), null);
+              await FB.set(FB.ref(FB.db, `playerRounds/${g.round}`), null);
+            }
+            cloudOK = true;
+          }
+        } catch (e) {
+          cloudOK = false;
+        }
 
-    function getSortedPlayers(){
+        // ล้างในเครื่องทันทีและเรนเดอร์ใหม่
+        localStorage.removeItem(LS.PLAYERS);
+        const podiumElTmp=document.getElementById('podium');
+        const scoreRowsElTmp=document.getElementById('scoreRows');
+        if(podiumElTmp) podiumElTmp.innerHTML='';
+        if(scoreRowsElTmp) scoreRowsElTmp.innerHTML='';
+        renderScoreboard(true);
+
+        // ปิดโมดอลและคืนสถานะ
+        confirmOverlay.classList.add('hidden');
+        confirmOverlay.classList.remove('flex');
+        confirmResetBtn.disabled = false;
+        cancelResetBtn.disabled = false;
+        resetStatus && resetStatus.classList.add('hidden');
+
+        toast(cloudOK ? 'รีเซ็ตผู้เล่นทั้งหมดเรียบร้อย' : 'รีเซ็ตในเครื่องแล้ว — รอการเชื่อมต่อเพื่อรีเซ็ตบนคลาวด์');
+      });
+    }
+    let renderScheduled=false, lastRender=0;
+    function scheduleScoreboard(){
+      const now=performance.now(); const minGap=500;
+      if (renderScheduled) return;
+      const delay=Math.max(0,minGap-(now-lastRender));
+      renderScheduled=true;
+      setTimeout(()=>{ renderScheduled=false; renderScoreboard(); lastRender=performance.now(); }, delay);
+    }
+    function sortedPlayers(){
       const players=read(LS.PLAYERS,{});
-      return Object.values(players).sort((a,b)=>(b.score-a.score)||((a.createdAt||0)-(b.createdAt||0)));
+      return Object.values(players).filter(p=>p && p.name).sort((a,b)=>(b.score-a.score)||((a.createdAt||0)-(b.createdAt||0)));
     }
     function renderScoreboard(){
-      const players=getSortedPlayers();
+      const players=sortedPlayers();
       podiumEl.innerHTML='';
       const tops=players.slice(0,3);
       const medals=['🥇','🥈','🥉'];
@@ -764,124 +809,76 @@
       for (let i=0;i<3;i++){
         const p=tops[i]; const card=document.createElement('div');
         card.className='rounded-2xl p-5 border border-white/10 bg-gradient-to-br '+(colors[i]||'from-white/10 to-white/5');
-        card.innerHTML = p ? `
-          <div class="text-3xl">${medals[i]}</div>
-          <div class="mt-2 text-lg font-semibold">${esc(p.name)}</div>
-          <div class="mt-3 text-2xl font-bold">${Math.round(p.score||0)}</div>
-        ` : `<div class="text-white/60">กำลังรอผู้เล่น...</div>`;
+        card.innerHTML = p ? `<div class="text-3xl">${medals[i]}</div><div class="mt-2 text-lg font-semibold">${esc(p.name)}</div><div class="mt-3 text-2xl font-bold">${Math.round(p.score||0)}</div>` : `<div class="text-white/60">กำลังรอผู้เล่น…</div>`;
         podiumEl.appendChild(card);
       }
       scoreRowsEl.innerHTML='';
       players.forEach((p,idx)=>{
-        const row=document.createElement('div');
-        row.className='grid grid-cols-12 items-center bg-white/[0.02] hover:bg-white/[0.04] transition';
-        row.innerHTML=`
-          <div class="col-span-1 py-3 pl-4 text-white/80">${idx+1}</div>
-          <div class="col-span-7 py-3">${esc(p.name)}</div>
-          <div class="col-span-4 py-3 pr-4 text-right font-semibold">${Math.round(p.score||0)}</div>`;
+        const row=document.createElement('div'); row.className='grid grid-cols-12 items-center bg-white/[0.02] hover:bg-white/[0.04] transition';
+        row.innerHTML=`<div class="col-span-1 py-3 pl-4 text-white/80">${idx+1}</div><div class="col-span-7 py-3 truncate">${esc(p.name)}</div><div class="col-span-4 py-3 pr-4 text-right font-semibold">${Math.round(p.score||0)}</div>`;
         scoreRowsEl.appendChild(row);
       });
     }
 
-    // ================================
-    // QR join link (player-only + embedded config)
-    // ================================
+    // ลิงก์เข้าร่วม + QR
     function playerJoinUrl(){
-      const cfg = loadCfg() || EMBEDDED_FB_CONFIG;
-      try{
-        const encoded=encodeURIComponent(btoa(JSON.stringify(cfg)));
-        return location.origin + location.pathname + '?fb='+encoded + '#player-only';
-      } catch {
-        return location.origin + location.pathname + '#player-only';
-      }
+      const cfg=loadCfg()||DEFAULT_FB_CONFIG;
+      try{ const encoded=encodeURIComponent(btoa(JSON.stringify(cfg))); return location.origin+location.pathname+'?fb='+encoded+'&view=player'; }catch{ return location.origin+location.pathname+'?view=player'; }
     }
     function renderQR(){
       const url=playerJoinUrl();
-      const qrWrap=$('qr'); if (!qrWrap) return;
-      qrWrap.innerHTML='';
+      const qrWrap=$('qr'); qrWrap.innerHTML='';
       new QRCode(qrWrap,{ text:url, width:220, height:220, colorDark:"#000", colorLight:"#fff", correctLevel:QRCode.CorrectLevel.M });
       $('joinUrlText').textContent=url;
     }
-    $('copyJoinBtn').addEventListener('click', async ()=>{
-      try{ await navigator.clipboard.writeText(playerJoinUrl()); toast('คัดลอกลิงก์แล้ว'); }catch{ toast('คัดลอกไม่สำเร็จ'); }
-    });
-    function openQrFullscreen(){
+    $('copyJoinBtn').addEventListener('click', async ()=>{ try{ await navigator.clipboard.writeText(playerJoinUrl()); toast('คัดลอกลิงก์แล้ว'); }catch{ toast('คัดลอกไม่สำเร็จ'); } });
+    $('qrShowBigBtn').addEventListener('click', ()=>{
       const overlay=document.createElement('div'); overlay.className='fixed inset-0 z-[100] bg-black/90 grid place-items-center p-6';
-      overlay.innerHTML=`
-        <div class="relative w-full max-w-[92vmin] aspect-square bg-white rounded-2xl p-4">
-          <button id="closeQrFull" class="absolute -top-10 right-0 px-3 py-2 rounded bg-white/10 border border-white/20 text-white">ปิด</button>
-          <div id="qrFullHolder" class="w-full h-full grid place-items-center"></div>
-          <div class="absolute -bottom-10 left-1/2 -translate-x-1/2 text-white/80 text-sm">สแกนเพื่อเข้าร่วม (ผู้เล่นเท่านั้น): <span class="underline">${esc(playerJoinUrl())}</span></div>
-        </div>`;
+      overlay.innerHTML=`<div class="relative w-full max-w-[92vmin] aspect-square bg-white rounded-2xl p-4">
+        <button id="closeQr" class="absolute -top-10 right-0 px-3 py-2 rounded bg-white/10 border border-white/20 text-white">ปิด</button>
+        <div id="qrBig" class="w-full h-full grid place-items-center"></div>
+        <div class="absolute -bottom-10 left-1/2 -translate-x-1/2 text-white/80 text-sm">สแกนเพื่อเข้าร่วม: <span class="underline">${esc(playerJoinUrl())}</span></div>
+      </div>`;
       document.body.appendChild(overlay);
-      new QRCode(overlay.querySelector('#qrFullHolder'), { text: playerJoinUrl(), width: 1000, height: 1000, colorDark:'#000', colorLight:'#fff', correctLevel: QRCode.CorrectLevel.M });
+      new QRCode(overlay.querySelector('#qrBig'), { text: playerJoinUrl(), width: 1000, height: 1000, colorDark:'#000', colorLight:'#fff', correctLevel: QRCode.CorrectLevel.M });
       overlay.addEventListener('click',(e)=>{ if (e.target===overlay) overlay.remove(); });
-      overlay.querySelector('#closeQrFull').addEventListener('click',()=>overlay.remove());
-    }
-    $('qrShowBigBtn').addEventListener('click', openQrFullscreen);
-    $('qrFullscreenBtn').addEventListener('click', openQrFullscreen);
-
-    // ================================
-    // Player-only Mode
-    // ================================
-    function onlyPlayerModeIfHash(){
-      const isOnly=(location.hash||'').toLowerCase()==='#player-only';
-      const topNav=$('topNav'), header=$('siteHeader'), intro=$('intro');
-      if (isOnly){
-        topNav?.classList.add('hidden'); header?.classList.add('hidden'); intro?.classList.add('hidden');
-        $('view-admin')?.classList.add('hidden'); $('view-scoreboard')?.classList.add('hidden');
-        showView('player');
-      } else {
-        topNav?.classList.remove('hidden'); header?.classList.remove('hidden'); intro?.classList.remove('hidden');
-      }
-    }
-
-    // ================================
-    // Storage sync for multi-tab (local)
-    // ================================
-    window.addEventListener('storage',(e)=>{
-      if (!e) return;
-      if (e.key && e.key.startsWith(LS.PLAYERS)){ renderScoreboard(); updatePlayerHeader(); if (desiredView()==='player') updatePlayerViewByStatus(); }
-      if (e.key && e.key.startsWith(LS.GAME)){ updateGameStatusUI(); if (desiredView()==='player') updatePlayerViewByStatus(); }
-      if (e.key && e.key.startsWith(LS.QUESTIONS)){ renderQuestions(); updateAdminCounts(); }
+      overlay.querySelector('#closeQr').addEventListener('click',()=>overlay.remove());
     });
 
-    // ================================
-    // Admin Firebase controls
-    // ================================
+    // ปุ่มเชื่อมต่อ Firebase
     $('connectFirebaseBtn').addEventListener('click', async ()=>{
       const raw=$('fbConfigInput').value.trim();
-      if (!raw){
-        const cfg=loadCfg() || EMBEDDED_FB_CONFIG; saveCfg(cfg); await connectWithConfig(cfg); toast('เชื่อมต่อด้วยค่าเริ่มต้น');
-      } else {
-        try{ const cfg=JSON.parse(raw); if ($('rememberCfg').checked) saveCfg(cfg); await connectWithConfig(cfg); }
-        catch{ toast('รูปแบบ JSON ไม่ถูกต้อง'); }
-      }
+      if (!raw){ const cfg=loadCfg()||DEFAULT_FB_CONFIG; saveCfg(cfg); await connectWithConfig(cfg); toast('เชื่อมต่อด้วยค่าเริ่มต้นแล้ว'); }
+      else { try{ const cfg=JSON.parse(raw); if ($('rememberCfg').checked) saveCfg(cfg); await connectWithConfig(cfg); }catch{ toast('รูปแบบ JSON ไม่ถูกต้อง'); } }
     });
     $('disconnectFirebaseBtn').addEventListener('click', ()=>{
-      FB={ app:null, db:null, enabled:false, ref:null, onValue:null, set:null };
-      $('fbStateLabel') && ($('fbStateLabel').textContent='ยังไม่ได้เชื่อมต่อ'); toast('ตัดการเชื่อมต่อแล้ว');
+      FB={ app:null, db:null, enabled:false, ref:null, onValue:null, set:null, get:null, update:null, runTransaction:null, onDisconnect:null };
+      $('fbStateLabel') && ($('fbStateLabel').textContent='ตัดการเชื่อมต่อแล้ว'); toast('ตัดการเชื่อมต่อแล้ว');
     });
 
-    // ================================
-    // Mount
-    // ================================
+    // ติดตั้งครั้งแรก
     async function mount(){
-      const paramCfg=getFbFromUrl();
-      if (paramCfg){ try{ saveCfg(paramCfg); }catch{} await connectWithConfig(paramCfg); }
-      else { const saved=loadCfg(); if (saved) await connectWithConfig(saved); else await connectWithConfig(EMBEDDED_FB_CONFIG); }
-
-      const hv=desiredView();
-      if (hv==='player-only') showView('player'); else showView(hv);
-      // Always ensure default questions are available locally
-      if (!read(LS.QUESTIONS)) write(LS.QUESTIONS, DEFAULT_QUESTIONS);
-      renderQuestions(); updateAdminCounts(); updateGameStatusUI(); renderScoreboard(); updatePlayerHeader();
-      if (hv==='admin') renderQR();
-      onlyPlayerModeIfHash();
-      // เริ่มนับเวลารวมทันทีถ้า Active
-      updateRoundTimerUI();
+      const cfgFromUrl=getFbFromUrl();
+      if (cfgFromUrl){ saveCfg(cfgFromUrl); await connectWithConfig(cfgFromUrl); }
+      else { const saved=loadCfg(); if (saved) await connectWithConfig(saved); else await connectWithConfig(DEFAULT_FB_CONFIG); }
+      
+      // ตรวจสอบว่าเป็นลิงก์สำหรับผู้เล่นหรือไม่
+      const urlParams = new URLSearchParams(location.search);
+      const viewParam = urlParams.get('view');
+      if (viewParam === 'player') {
+        // ซ่อนแท็บผู้ดูแลและกระดานคะแนนสำหรับผู้เล่น
+        document.querySelector('[data-nav="admin"]').style.display = 'none';
+        document.querySelector('[data-nav="score"]').style.display = 'none';
+        showView('player');
+      } else {
+        showView('player');
+      }
+      
+      renderQuestions();
+      $('questionCountInfo').value=String(getQuestions().length);
+      updateGameStatusUI(); updateRoundTimer(); renderScoreboard();
     }
     mount();
   </script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9840376b44b755a1',t:'MTc1ODY5NTI1Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98495f00965a45be',t:'MTc1ODc5MTI0NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
